@@ -56,7 +56,7 @@ theorem faceInclusion_mapsTo_unitCube {k : ℕ} (i : Fin (k + 1)) (hi : Bool) :
     · intro r
       simpa [faceInclusion] using ht.2 r
 
-/-- Лемма 1.2: действие производной Фреше вложения грани на базисный вектор e_j. -/
+/-- действие производной Фреше вложения грани на базисный вектор e_j. -/
 theorem fderiv_faceInclusion_apply_single {k : ℕ} (i : Fin (k + 1)) (hi : Bool)
     (t : Fin k → ℝ) (j : Fin k) :
     fderiv ℝ (faceInclusion i hi) t (Pi.single j 1) = Pi.single (i.succAbove j) 1 := by
@@ -80,7 +80,7 @@ theorem fderiv_faceInclusion_apply_single {k : ℕ} (i : Fin (k + 1)) (hi : Bool
   · intro m
     simp [L, Pi.single_apply]
 
-/-- Лемма 1.3: кубическое тождество композиции граней при a ≤ b. -/
+/-- кубическое тождество композиции граней при a ≤ b. -/
 theorem faceInclusion_comp_faceInclusion {k : ℕ} {a b : Fin (k + 1)} (hab : a ≤ b)
     (ε δ : Bool) (s : Fin k → ℝ) :
     faceInclusion b.succ δ (faceInclusion a ε s) =

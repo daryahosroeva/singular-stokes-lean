@@ -50,6 +50,9 @@
 <li class="">
   <a href="sect0001.html#a0000000037"><span class="toc_ref">1.5</span> <span class="toc_entry">Замена переменных, обращение ориентации и формулы в \(\mathbb {R}^2\), \(\mathbb {R}^3\)</span></a>
  </li>
+<li class="">
+  <a href="sect0001.html#a0000000045"><span class="toc_ref">1.6</span> <span class="toc_entry">Связанные работы и выводы</span></a>
+ </li>
 
   </ul>
  </li>
@@ -371,12 +374,13 @@
 
   </div>
 </div>
+<p><b class="bfseries">Типизация дифференциальных форм.</b> В библиотеке дифференциальная форма определена как функция \(\omega : \mathbb {R}^m \to \Lambda ^k(\mathbb {R}^m)\) без встроенного в тип доказательства гладкости (<span class="ttfamily">ContDiffMap</span>). Гипотеза о гладкости (<span class="ttfamily">ContDiffOn \(\mathbb {R}\) \(\top \) \(\omega \) \(A\)</span>) передается как отдельный аргумент. Это осознанный архитектурный компромисс: он делает вычисления с обратными образами алгоритмически прозрачными и позволяет избежать сложного синтеза экземпляров классов типов (typeclass synthesis) при дифференцировании по частям открытых множеств. Гладкость доказывается ровно там, где применяется теорема Стокса. </p>
 <h1 id="a0000000011">1.2 Дифференциальные формы, базисное разложение и локальный обратный образ</h1>
 <p>Обозначим через \(\Lambda ^k(\mathbb {R}^m) := \operatorname {Alt}^k_{\mathbb {R}}(\mathbb {R}^m, \mathbb {R})\) пространство непрерывных \(k\)-линейных кососимметрических функционалов на \(\mathbb {R}^m\) (<span class="ttfamily">ContinuousAlternatingMap</span>). Внешний дифференциал \(d\omega \) (<span class="ttfamily">extDeriv</span>) в Mathlib4 задается формулой альтернирования производной Фреше: </p>
 <div class="displaymath" id="a0000000012">
   \[  (d\omega )(x)(v_0, \dots , v_k) = \sum _{i=0}^{k} (-1)^i \big(D\omega (x) \cdot v_i\big)\big(v_{\delta _i(0)}, \dots , v_{\delta _i(k-1)}\big).  \]
 </div>
-<div class="definition_thmwrapper theorem-style-definition" id="def:pullback">
+<div class="definition_thmwrapper theorem-style-definition" id="rem:det_alt">
   <div class="definition_thmheading">
     <span class="definition_thmcaption">
     Definition
@@ -390,7 +394,7 @@
         </div>
     <div class="thm_header_hidden_extras">
 
-    <a class="icon proof" href="sect0001.html#def:pullback">#</a>
+    <a class="icon proof" href="sect0001.html#rem:det_alt">#</a>
     
     
     
@@ -430,6 +434,7 @@
 
   </div>
 </div>
+<p>[Матричный определитель как альтернатива внешней алгебре]   Для формализации базисных кососимметрических форм \(\mathrm{basisAlt}_q\) был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (<span class="ttfamily">Matrix.detRowAlternating</span>). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма&#160;<a href="sect0001.html#lem:alt_basis">6</a>) к свойствам перестановок и функции <span class="ttfamily">det</span> в Mathlib4. Такой подход радикально снижает сложность формализации (<em>proof engineering overhead</em>) за счёт переиспользования готового API для <span class="ttfamily">Matrix.det</span> и <span class="ttfamily">Equiv.Perm</span> в Mathlib4.  </p>
 <div class="lemma_thmwrapper theorem-style-plain" id="lem:alt_basis">
   <div class="lemma_thmheading">
     <span class="lemma_thmcaption">
@@ -462,9 +467,9 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
           
-          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
           
         </ul>
     
@@ -549,9 +554,9 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
           
-          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
           
           <li><a href="sect0001.html#lem:alt_basis">Lemma 6</a></li>
           
@@ -639,7 +644,7 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
           
         </ul>
     
@@ -713,7 +718,7 @@
           
           <li><a href="sect0001.html#def:div_field">Definition 8</a></li>
           
-          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
           
         </ul>
     
@@ -801,7 +806,7 @@
           
           <li><a href="sect0001.html#def:face_inclusion">Definition 1</a></li>
           
-          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
           
           <li><a href="sect0001.html#lem:ext_deriv_as_div">Lemma 9</a></li>
           
@@ -889,7 +894,7 @@
           
           <li><a href="sect0001.html#lem:face_basic">Lemma 2</a></li>
           
-          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
           
         </ul>
     
@@ -1603,9 +1608,9 @@
         </div>
   </div>
   <div class="proposition_thmcontent">
-  <p>    Пусть \(A, D \subseteq \mathbb {R}^n\), \(\mu (D \setminus D^\circ ) = 0\), а куб \(\sigma \in \mathcal{Q}_n(A)\) отображает открытый куб \((0, 1)^n\) биективно на \(D^\circ \) с \(\det D\sigma (x) {\gt} 0\) для всех \(x \in (0, 1)^n\). Тогда для любой \(n\)-формы \(\omega : \mathbb {R}^n \to \Lambda ^n(\mathbb {R}^n)\) выполняется </p>
+  <p>    Пусть \(A, D \subseteq \mathbb {R}^n\), \(s \in \{ 1, -1\} \), \(\mu (D \setminus D^\circ ) = 0\), а куб \(\sigma \in \mathcal{Q}_n(A)\) отображает открытый куб \((0, 1)^n\) биективно на \(D^\circ \) с \(s \cdot \det D\sigma (x) \ge 0\) для всех \(x \in (0, 1)^n\). Тогда для любой \(n\)-формы \(\omega : \mathbb {R}^n \to \Lambda ^n(\mathbb {R}^n)\) выполняется </p>
 <div class="displaymath" id="a0000000039">
-  \[  \int _{D} \omega (y)(e_0, \dots , e_{n-1})\, dy = \int _{\sigma } \omega .  \]
+  \[  \int _{D} \omega (y)(e_0, \dots , e_{n-1})\, dy = s \int _{\sigma } \omega .  \]
 </div>
 
   </div>
@@ -1742,7 +1747,7 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
           
           <li><a href="sect0001.html#lem:ext_deriv_as_div">Lemma 9</a></li>
           
@@ -1817,6 +1822,9 @@
 
   </div>
 </div>
+<h1 id="a0000000045">1.6 Связанные работы и выводы</h1>
+<p> Существующие подходы к формализации теоремы Стокса (в частности, в проекте <span class="ttfamily">lean-stokes-theorem</span>) часто опираются на теорию гладких многообразий с краем (manifolds with boundary) и многообразий с углами (manifolds with corners). Применение такого аппарата к симплициальным триангуляциям (где углы неизбежны) приводит к комбинаторному взрыву при построении атласов и карт. В свою очередь, встроенная в Mathlib4 теорема о дивергенции на гиперкубе (<span class="ttfamily">MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable’</span>) работает непосредственно на параллелепипедах и сама по себе не предоставляет ни согласованного разбиения на кусочно-гладкие области с общими гранями, ни оператора границы с тождеством \(\partial ^2 = 0\), ни переноса форм вдоль произвольных гладких параметризаций. Наш выбор алгебро-топологического подхода на основе сингулярных кубов по М.&#160;Спиваку локализует всю геометрическую сложность в свободных абелевых группах цепей, оставляя анализу лишь интегрирование по стандартному кубу \([0,1]^n\). </p>
+<p>Разработанная библиотека предоставляет полное (без <span class="ttfamily">sorry</span>), машинно-верифицированное доказательство теоремы Стокса для сингулярных цепей, опирающееся исключительно на стандартные аксиомы Lean&#160;4 (<span class="ttfamily">propext</span>, <span class="ttfamily">Classical.choice</span>, <span class="ttfamily">Quot.sound</span>) и Mathlib4. Она уже интегрирована и применена в проекте <span class="ttfamily">hyperbolic-schlafli-lean</span> для формализации аналитического подхода И.&#160;Х.&#160;Сабитова при доказательстве гиперболической формулы Шлефли, предоставляя готовый API для сведения объемных интегралов к контурным. </p>
 
 </div> <!--main-text -->
 </div> <!-- content-wrapper -->

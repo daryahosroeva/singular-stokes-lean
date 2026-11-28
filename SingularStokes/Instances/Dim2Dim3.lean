@@ -17,7 +17,7 @@ open Set
 
 namespace SingularStokes
 
-/-- Предложение 5.2 (размерность 2): формула Грина для 1-формы на открытом A ⊆ ℝ². -/
+/-- Формула Грина для 1-формы на открытом A ⊆ ℝ². -/
 theorem extDeriv_dim2 {A : Set (Fin 2 → ℝ)} (hA : IsOpen A)
     {η : DiffForm 1 2} (hη : ContDiffOn ℝ ⊤ η A) {x : Fin 2 → ℝ} (hx : x ∈ A) :
     extDeriv η x (fun j => Pi.single j 1) =
@@ -44,7 +44,7 @@ theorem extDeriv_dim2 {A : Set (Fin 2 → ℝ)} (hA : IsOpen A)
   rw [hn, fderiv_neg]
   simp [sub_eq_add_neg]
 
-/-- Предложение 5.2 (размерность 3): координатная формула dω для 2-формы на открытом A ⊆ ℝ³. -/
+/-- Координатная формула dω для 2-формы на открытом A ⊆ ℝ³. -/
 theorem extDeriv_dim3 {A : Set (Fin 3 → ℝ)} (hA : IsOpen A)
     {ω : DiffForm 2 3} (hω : ContDiffOn ℝ ⊤ ω A) {x : Fin 3 → ℝ} (hx : x ∈ A) :
     extDeriv ω x (fun j => Pi.single j 1) =
@@ -80,11 +80,13 @@ theorem extDeriv_dim3 {A : Set (Fin 3 → ℝ)} (hA : IsOpen A)
 def mkForm1_dim2 (P Q : (Fin 2 → ℝ) → ℝ) : DiffForm 1 2 :=
   fun x => P x • basisAlt ![0] + Q x • basisAlt ![1]
 
+/-- Значение построенной 1-формы на ℝ². -/
 theorem mkForm1_dim2_apply (P Q : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ)
     (v : Fin 1 → (Fin 2 → ℝ)) :
     mkForm1_dim2 P Q x v = P x * v 0 0 + Q x * v 0 1 := by
   simp [mkForm1_dim2, basisAlt_apply]
 
+/-- Гладкость построенной 1-формы. -/
 theorem mkForm1_dim2_contDiffOn {A : Set (Fin 2 → ℝ)} {P Q : (Fin 2 → ℝ) → ℝ}
     (hP : ContDiffOn ℝ ⊤ P A) (hQ : ContDiffOn ℝ ⊤ Q A) :
     ContDiffOn ℝ ⊤ (mkForm1_dim2 P Q) A :=
@@ -93,7 +95,7 @@ theorem mkForm1_dim2_contDiffOn {A : Set (Fin 2 → ℝ)} {P Q : (Fin 2 → ℝ)
     (((ContinuousLinearMap.id ℝ ℝ).smulRight (basisAlt (d := 2) ![1])).contDiff.comp_contDiffOn
       hQ)
 
-/-- Явная формула внешнего дифференциала для `P dx + Q dy` на открытом `A ⊆ ℝ²`. -/
+/-- Явная формула внешнего дифференциала для `P dx + Q dy` на открытом A ⊆ ℝ². -/
 theorem extDeriv_mkForm1_dim2 {A : Set (Fin 2 → ℝ)} (hA : IsOpen A)
     {P Q : (Fin 2 → ℝ) → ℝ} (hP : ContDiffOn ℝ ⊤ P A) (hQ : ContDiffOn ℝ ⊤ Q A)
     {x : Fin 2 → ℝ} (hx : x ∈ A) :
@@ -110,6 +112,7 @@ theorem extDeriv_mkForm1_dim2 {A : Set (Fin 2 → ℝ)} (hA : IsOpen A)
 def mkForm2_dim3 (P Q R : (Fin 3 → ℝ) → ℝ) : DiffForm 2 3 :=
   fun x => P x • basisAlt ![1, 2] + Q x • basisAlt ![2, 0] + R x • basisAlt ![0, 1]
 
+/-- Значение построенной 2-формы на ℝ³. -/
 theorem mkForm2_dim3_apply (P Q R : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ)
     (v : Fin 2 → (Fin 3 → ℝ)) :
     mkForm2_dim3 P Q R x v =
@@ -118,6 +121,7 @@ theorem mkForm2_dim3_apply (P Q R : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ)
       R x * (v 0 0 * v 1 1 - v 0 1 * v 1 0) := by
   simp [mkForm2_dim3, basisAlt_apply, Matrix.det_fin_two]
 
+/-- Гладкость построенной 2-формы. -/
 theorem mkForm2_dim3_contDiffOn {A : Set (Fin 3 → ℝ)} {P Q R : (Fin 3 → ℝ) → ℝ}
     (hP : ContDiffOn ℝ ⊤ P A) (hQ : ContDiffOn ℝ ⊤ Q A) (hR : ContDiffOn ℝ ⊤ R A) :
     ContDiffOn ℝ ⊤ (mkForm2_dim3 P Q R) A :=

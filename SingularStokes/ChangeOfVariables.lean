@@ -60,7 +60,7 @@ private lemma alternating_comp_linearMap_det {n : ℕ}
       α.toAlternatingMap.map_eq_zero_of_eq (fun j => Pi.single (q j) 1) (by rw [hab]) hne
     simp [hzero]
 
-/-- Предложение 5.1: универсальный переход от интеграла по области D ⊆ ℝ^n к интегралу по кубу σ.
+/-- универсальный переход от интеграла по области D ⊆ ℝ^n к интегралу по кубу σ.
 Параметр `s` (знак ориентации) равен `1` при `det Dσ ≥ 0` и `-1` при `det Dσ ≤ 0`. -/
 theorem integral_domain_eq_integrateCube {n : ℕ} {A D : Set (Fin n → ℝ)}
     (s : ℝ) (hs : s = 1 ∨ s = -1)

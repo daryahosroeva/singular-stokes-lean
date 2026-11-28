@@ -3,7 +3,7 @@ Copyright (c) 2026 Daria. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daria
 -/
-import SingularStokes.Faces
+import SingularStokes.StandardCube
 import SingularStokes.Pullback
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -105,7 +105,7 @@ theorem integrateCube_congr {k m : ℕ} {A : Set (Fin m → ℝ)}
   have hdf : fderiv ℝ σ₁.toFun x = fderiv ℝ σ₂.toFun x := h_ev.fderiv_eq
   simp only [pullbackForm, hfx, hdf]
 
-/-- Лемма 4.1: согласование обратного образа на гранях (Face Matching). -/
+/-- согласование обратного образа на гранях (Face Matching). -/
 theorem face_matching {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube (k + 1) m A) (ω : DiffForm k m)
     (i : Fin (k + 1)) (hi : Bool) {t : Fin k → ℝ} (ht : t ∈ unitCube k) :

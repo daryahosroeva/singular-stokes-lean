@@ -209,7 +209,7 @@ theorem boundary_boundaryCube {k m : ℕ} {A : Set (Fin m → ℝ)}
       exact (eq_neg_of_add_eq_zero_left hc).symm
   rw [hbij, Finset.sum_neg_distrib, neg_add_cancel]
 
-/-- Теорема 4.1: тождество ∂(∂c) = 0. -/
+/-- тождество ∂(∂c) = 0. -/
 theorem boundary_boundary {k m : ℕ} {A : Set (Fin m → ℝ)}
     (c : SingularChain (k + 2) m A) :
     boundary (boundary c) = 0 := by

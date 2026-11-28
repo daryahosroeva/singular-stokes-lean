@@ -18,7 +18,7 @@ open Set Finset MeasureTheory
 
 namespace SingularStokes
 
-/-- Теорема 4.2: теорема Стокса для одного сингулярного куба в открытом множестве A. -/
+/-- теорема Стокса для одного сингулярного куба в открытом множестве A. -/
 theorem stokes_cube {k m : ℕ} {A : Set (Fin m → ℝ)} (hA : IsOpen A)
     (σ : SmoothSingularCube (k + 1) m A)
     {ω : DiffForm k m} (hω : ContDiffOn ℝ ⊤ ω A) :
@@ -72,7 +72,7 @@ theorem stokes_cube_sum {k m : ℕ} {A : Set (Fin m → ℝ)} (hA : IsOpen A)
           integrateCube (singularFace σ i false) ω) := by
   rw [stokes_cube hA σ hω, integrateChain_boundaryCube]
 
-/-- Теорема 4.3: теорема Стокса для дифференцируемых сингулярных цепей на открытом множестве A. -/
+/-- теорема Стокса для дифференцируемых сингулярных цепей на открытом множестве A. -/
 theorem stokes_chains {k m : ℕ} {A : Set (Fin m → ℝ)} (hA : IsOpen A)
     (c : SingularChain (k + 1) m A)
     {ω : DiffForm k m} (hω : ContDiffOn ℝ ⊤ ω A) :

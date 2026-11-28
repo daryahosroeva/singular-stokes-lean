@@ -50,14 +50,14 @@
 \begin{table}[h!]
 \centering
 \renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{10.8cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}p{10.4cm}@{}}
 \toprule
-\textbf{Модуль} & \textbf{Основные определения и теоремы} \\
+\textbf{Модуль Lean 4} & \textbf{Основные определения и теоремы} \\
 \midrule
-\lean{SingularStokes.Faces} & Единичный куб $I^n$, вложения граней $\iota_{i,\varepsilon}$, дифференциал $D\iota_{i,\varepsilon}$ и кубическое тождество композиции граней. \\
+\lean{SingularStokes.StandardCube} & Единичный куб $I^n$, открытый куб $(0, 1)^n$, вложения граней $\iota_{i,\varepsilon}$, дифференциал $D\iota_{i,\varepsilon}$ и кубическое тождество композиции граней. \\
 \lean{SingularStokes.Pullback} & Дифференциальные формы \lean{DiffForm}, базисные формы \lean{basisAlt}, обратный образ $f^*\omega$, гладкость и локальная естественность $d(f^*\omega) = f^*(d\omega)$. \\
 \lean{SingularStokes.BoxStokes} & Векторное поле \lean{divField}, представление $d\eta$ как дивергенции и теорема Стокса на стандартном кубе $I^{k+1}$. \\
-\lean{SingularStokes.SingularCube} & Открытый куб $(0, 1)^n$, сингулярные кубы \lean{SmoothSingularCube}, грани, интеграл по кубу, локальное совпадение интегралов и согласование граней. \\
+\lean{SingularStokes.SingularCube} & Сингулярные кубы \lean{SmoothSingularCube}, грани, интеграл по кубу, локальное совпадение интегралов и согласование граней. \\
 \lean{SingularStokes.Chain} & Сингулярные цепи \lean{SingularChain}, оператор границы $\partial$, полный API линейности интеграла по цепям и тождество $\partial^2 = 0$. \\
 \lean{SingularStokes.Stokes} & Теорема Стокса для сингулярного куба (\lean{stokes_cube}, \lean{stokes_cube_sum}) и произвольной сингулярной цепи (\lean{stokes_chains}). \\
 \lean{SingularStokes.ChangeOfVariables} & Связь интеграла по области $D \subseteq \R^n$ с интегралом по кубу (\lean{integral_domain_eq_integrateCube}) и смена знака при отражении координаты (\lean{integrateCube_reverse}). \\
@@ -66,6 +66,8 @@
 \end{tabular}
 \caption{Модульная структура библиотеки \texttt{singular-stokes-lean}.}
 \end{table}
+
+\textbf{Типизация дифференциальных форм.} В библиотеке дифференциальная форма определена как функция $\omega : \mathbb{R}^m \to \Lambda^k(\mathbb{R}^m)$ без встроенного в тип доказательства гладкости (\texttt{ContDiffMap}). Гипотеза о гладкости (\texttt{ContDiffOn $\mathbb{R}$ $\top$ $\omega$ $A$}) передается как отдельный аргумент. Это осознанный архитектурный компромисс: он делает вычисления с обратными образами алгоритмически прозрачными и позволяет избежать сложного синтеза экземпляров классов типов (typeclass synthesis) при дифференцировании по частям открытых множеств. Гладкость доказывается ровно там, где применяется теорема Стокса.
 
 % ============================================================
 \section{Стандартный куб и вложения граней}
@@ -83,7 +85,7 @@ j, & j < i, \\
 j + 1, & j \ge i.
 \end{cases}
 \]
-Для булева флага стороны $\varepsilon \in \{\mathrm{false}, \mathrm{true}\}$ положим $\operatorname{val}(\mathrm{false}) = 0$, $\operatorname{val}(\mathrm{true}) = 1$ (\lean{faceVal}) и определим аффинное \emph{вложение $(i, \varepsilon)$-грани} $\iota_{i,\varepsilon} : \R^k \to \R^{k+1}$ через \lean{Fin.insertNth i (faceVal hi)} по правилу
+Для булева флага стороны $\varepsilon \in \{\mathrm{false}, \mathrm{true}\}$ положим $\operatorname{val}(\mathrm{false}) = 0$, $\operatorname{val}(\mathrm{true}) = 1$ (\lean{faceVal}) и определим аффинное \emph{вложение $(i, \varepsilon)$-грани} $\iota_{i,\varepsilon} : \R^k \to \R^{k+1}$ через \lean{Fin.insertNth i (faceVal ε)} по правилу
 \begin{equation} \label{eq:face_inclusion}
 (\iota_{i,\varepsilon}(t))_r =
 \begin{cases}
@@ -168,6 +170,10 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
     \end{equation}
 \end{enumerate}
 \end{definition}
+
+\begin{remark}[Матричный определитель как альтернатива внешней алгебре]
+Для формализации базисных кососимметрических форм $\mathrm{basisAlt}_q$ был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (\texttt{Matrix.detRowAlternating}). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма~\ref{lem:alt_basis}) к свойствам перестановок и функции \texttt{det} в Mathlib4. Такой подход радикально снижает сложность формализации (\emph{proof engineering overhead}) за счёт переиспользования готового API для \lean{Matrix.det} и \lean{Equiv.Perm} в Mathlib4 при работе с $n$-мерными формами в ITP.
+\end{remark}
 
 Ограниченность $\mathrm{basisAlt}_q$ следует из неравенства треугольника и оценки $|v_{\pi(i)}(q_i)| \le \|v_{\pi(i)}\|$:
 \[
@@ -404,7 +410,7 @@ T(i, j) := (-1)^{i + j}\Big[\big((\sigma_{(i,\mathrm{true})})_{(j,\mathrm{true})
 Пусть $A, D \subseteq \R^n$, $s \in \{1, -1\}$ и $\sigma \in \mathcal{Q}_n(A)$, причем:
 \begin{enumerate}
     \item $\mu(D \setminus D^\circ) = 0$;
-    \item $\sigma$ биективно отображает открытый куб $(0, 1)^n$ на внутренность $D^\circ$;
+    \item $\sigma$ биективно отображает откры куб $(0, 1)^n$ на внутренность $D^\circ$;
     \item $s \cdot \det D\sigma(x) \ge 0$ для всех $x \in (0, 1)^n$ (т.\,е.\ $\det D\sigma(x) \ge 0$ при $s = 1$ и $\det D\sigma(x) \le 0$ при $s = -1$).
 \end{enumerate}
 Тогда для любой $n$-формы $\omega : \R^n \to \Lambda^n(\R^n)$ выполняется равенство
@@ -436,7 +442,7 @@ T(i, j) := (-1)^{i + j}\Big[\big((\sigma_{(i,\mathrm{true})})_{(j,\mathrm{true})
 \end{equation}
 \end{proposition}
 \begin{proof}
-Отображение $R_i$ является инволютивной биекцией $I^k \to I^k$ с постоянной производной Фреше $DR_i(t) = L_i$, матрица которой в стандартном базисе диагональна с $-1$ на $i$-м месте и $1$ на остальных, откуда $\det L_i = -1$ и $|\det L_i| = 1$. По формуле замены переменных на $I^k$ имеем $\int_\sigma \omega = \int_{I^k} (\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})\,dt$. С другой стороны, по правилу дифференцирования сложной функции $D(\sigma \circ R_i)(t) \cdot e_j = \pm D\sigma(R_i(t)) \cdot e_j$ со знаком минус ровно при $j = i$. По полилинейности формы $\omega(\sigma(R_i(t)))$ это дает $((\sigma \circ R_i)^*\omega)(t)(e_0, \dots, e_{k-1}) = -(\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})$ для всех $t \in I^k$, что после интегрирования по $I^k$ приводит к~\eqref{eq:integrate_reverse}.
+Отражение $R_i$ является инволютивной биекцией $I^k \to I^k$ с постоянным производной Фреше $DR_i(t) = L_i$, матрица которой в стандартном базисе диагональна с $-1$ на $i$-м месте и $1$ на остальных, откуда $\det L_i = -1$ и $|\det L_i| = 1$. По формуле замены переменных на $I^k$ имеем $\int_\sigma \omega = \int_{I^k} (\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})\,dt$. С другой стороны, по правилу дифференцирования сложной функции $D(\sigma \circ R_i)(t) \cdot e_j = \pm D\sigma(R_i(t)) \cdot e_j$ со знаком минус ровно при $j = i$. По полилинейности формы $\omega(\sigma(R_i(t)))$ это дает $((\sigma \circ R_i)^*\omega)(t)(e_0, \dots, e_{k-1}) = -(\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})$ для всех $t \in I^k$, что после интегрирования по $I^k$ приводит к~\eqref{eq:integrate_reverse}.
 \end{proof}
 
 \begin{proposition}[Координатные формулы и конструкторы форм в $\R^2$ и $\R^3$] \label{prop:dim2_dim3}
@@ -454,7 +460,7 @@ T(i, j) := (-1)^{i + j}\Big[\big((\sigma_{(i,\mathrm{true})})_{(j,\mathrm{true})
     \[
     (d\omega)(x)(e_0, e_1, e_2)
     = \frac{\partial}{\partial x_0}\big(\omega(x)(e_1, e_2)\big)
-    - \frac{\partial}{\partial x_1}\big(\omega(x)(e_0, e_2)\big)
+- \frac{\partial}{\partial x_1}\big(\omega(x)(e_0, e_2)\big)
     + \frac{\partial}{\partial x_2}\big(\omega(x)(e_0, e_1)\big).
     \]
     В частности, для $P, Q, R \in C^\infty(A, \R)$ конструктор $\omega := \text{\lean{mkForm2_dim3}}\,P\,Q\,R = P\,\mathrm{basisAlt}_{[1,2]} + Q\,\mathrm{basisAlt}_{[2,0]} + R\,\mathrm{basisAlt}_{[0,1]}$ задает гладкую на $A$ $2$-форму
@@ -470,6 +476,13 @@ T(i, j) := (-1)^{i + j}\Big[\big((\sigma_{(i,\mathrm{true})})_{(j,\mathrm{true})
 \begin{proof}
 Общие координатные формулы являются прямыми частными случаями Леммы~\ref{lem:ext_deriv_as_div} при $k = 1$ и $k = 2$ (с раскрытием сумм по $\Fin 2$ и $\Fin 3$ и использованием $D(-g) = -Dg$). Для конструкторов \lean{mkForm1_dim2} и \lean{mkForm2_dim3} гладкость следует из постоянства базисных форм $\mathrm{basisAlt}_q$, а значения на парах базисных векторов вычисляются непосредственно по формуле определителя~\eqref{eq:basis_alt} (в $\R^3$ на паре $(e_0, e_2)$ форма $Q\,\mathrm{basisAlt}_{[2,0]}$ дает $-Q$, что с учетом знака минус перед второй производной дает $+\partial Q / \partial x_1$).
 \end{proof}
+
+% ============================================================
+\section{Связанные работы и выводы}
+% ============================================================
+Существующие подходы к формализации теоремы Стокса (в частности, в проекте \texttt{lean-stokes-theorem}) часто опираются на теорию гладких многообразий с краем (manifolds with boundary) и многообразий с углами (manifolds with corners) \cite{mathlib4}. Применение такого аппарата к симплициальным триангуляциям (где углы неизбежны) приводит к комбинаторному взрыву при построении атласов и карт. В свою очередь, встроенная в Mathlib4 теорема о дивергенции на гиперкубе (\lean{MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable'}) работает непосредственно на параллелепипедах и сама по себе не предоставляет ни согласованного разбиения на кусочно-гладкие области с общими гранями, ни оператора границы с тождеством $\partial^2 = 0$, ни переноса форм вдоль произвольных гладких параметризаций. Наш выбор алгебро-топологического подхода на основе сингулярных кубов по М.~Спиваку \cite{spivak} локализует всю геометрическую сложность в свободных абелевых группах цепей, оставляя анализу лишь интегрирование по стандартному кубу $[0,1]^n$.
+
+Разработанная библиотека предоставляет полное (без \lean{sorry}), машинно-верифицированное доказательство теоремы Стокса для сингулярных цепей, опирающееся исключительно на стандартные аксиомы Lean~4 (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}) и Mathlib4. Она уже интегрирована и применена в проекте \lean{hyperbolic-schlafli-lean} для формализации аналитического подхода И.~Х.~Сабитова при доказательстве гиперболической формулы Шлефли, предоставляя готовый API для сведения объемных интегралов к контурным.
 
 % ============================================================
 \section{Подключение библиотеки в сторонние проекты Lean~4}

@@ -144,53 +144,6 @@
 
 
     
-    <div class="dep-modal-container" id="def:pullback_modal">
-      <div class="dep-modal-content">
-          <button class="dep-closebtn">
-<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
-</button>
-        
-  <div class="thm" id="def:pullback" style="display: none">
-    <div class="thm_thmheading">
-      <span class="definition_thmcaption">
-      Definition
-      </span>
-      <span class="definition_thmlabel">5</span><span class="definition_thmtitle">Дифференциальная форма, базисные формы и обратный образ</span></div>
-    <div class="thm_thmcontent"><p>   <em>Дифференциальной \(k\)-формой</em> на \(\mathbb {R}^m\) называется отображение \(\omega : \mathbb {R}^m \to \Lambda ^k(\mathbb {R}^m)\). Для отображения \(f : \mathbb {R}^d \to \mathbb {R}^m\) ее <em>обратный образ</em> \(f^*\omega : \mathbb {R}^d \to \Lambda ^k(\mathbb {R}^d)\) определяется в каждой точке \(x \in \mathbb {R}^d\) формулой </p>
-<div class="displaymath" id="a0000000013">
-  \[  (f^*\omega )(x)(v_0, \dots , v_{k-1}) := \omega (f(x))\big(Df(x) \cdot v_0, \dots , Df(x) \cdot v_{k-1}\big).  \]
-</div>
-<p> Для мультииндекса \(q : \operatorname {Fin} k \to \operatorname {Fin} d\) базисная форма \(\mathrm{basisAlt}_q \in \Lambda ^k(\mathbb {R}^d)\) задается определителем \(\det (v_i(q_j))_{i,j}\), а \(\operatorname {ev}_u(\alpha ) := \alpha (u)\) (<span class="ttfamily">evalAltCLM</span>) — непрерывный линейный функционал вычисления на кортеже \(u\). </p>
-</div>
-
-    <a class="latex_link" href="sect0001.html#def:pullback">LaTeX</a>
-    
-    
-  <div class="tooltip">
-      <span class="lean_link">Lean</span>
-      <ul class="tooltip_list">
-        
-           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.DiffForm" class="lean_decl">SingularStokes.DiffForm</a></li>
-        
-           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.pullbackForm" class="lean_decl">SingularStokes.pullbackForm</a></li>
-        
-           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.basisAlt" class="lean_decl">SingularStokes.basisAlt</a></li>
-        
-           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.evalAltCLM" class="lean_decl">SingularStokes.evalAltCLM</a></li>
-        
-      </ul>
-  </div>
-    
-    
-  
-    
-  </div>
-    
-      </div>
-    </div>
-
-
-    
     <div class="dep-modal-container" id="def:singular_chain_modal">
       <div class="dep-modal-content">
           <button class="dep-closebtn">
@@ -690,9 +643,9 @@
       Proposition
       </span>
       <span class="proposition_thmlabel">19</span><span class="proposition_thmtitle">Переход от интеграла по области к сингулярному кубу</span></div>
-    <div class="thm_thmcontent"><p>    Пусть \(A, D \subseteq \mathbb {R}^n\), \(\mu (D \setminus D^\circ ) = 0\), а куб \(\sigma \in \mathcal{Q}_n(A)\) отображает открытый куб \((0, 1)^n\) биективно на \(D^\circ \) с \(\det D\sigma (x) {\gt} 0\) для всех \(x \in (0, 1)^n\). Тогда для любой \(n\)-формы \(\omega : \mathbb {R}^n \to \Lambda ^n(\mathbb {R}^n)\) выполняется </p>
+    <div class="thm_thmcontent"><p>    Пусть \(A, D \subseteq \mathbb {R}^n\), \(s \in \{ 1, -1\} \), \(\mu (D \setminus D^\circ ) = 0\), а куб \(\sigma \in \mathcal{Q}_n(A)\) отображает открытый куб \((0, 1)^n\) биективно на \(D^\circ \) с \(s \cdot \det D\sigma (x) \ge 0\) для всех \(x \in (0, 1)^n\). Тогда для любой \(n\)-формы \(\omega : \mathbb {R}^n \to \Lambda ^n(\mathbb {R}^n)\) выполняется </p>
 <div class="displaymath" id="a0000000039">
-  \[  \int _{D} \omega (y)(e_0, \dots , e_{n-1})\, dy = \int _{\sigma } \omega .  \]
+  \[  \int _{D} \omega (y)(e_0, \dots , e_{n-1})\, dy = s \int _{\sigma } \omega .  \]
 </div>
 </div>
 
@@ -741,6 +694,53 @@
            <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.reverseCube" class="lean_decl">SingularStokes.reverseCube</a></li>
         
            <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateCube_reverse" class="lean_decl">SingularStokes.integrateCube_reverse</a></li>
+        
+      </ul>
+  </div>
+    
+    
+  
+    
+  </div>
+    
+      </div>
+    </div>
+
+
+    
+    <div class="dep-modal-container" id="rem:det_alt_modal">
+      <div class="dep-modal-content">
+          <button class="dep-closebtn">
+<svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        
+  <div class="thm" id="rem:det_alt" style="display: none">
+    <div class="thm_thmheading">
+      <span class="definition_thmcaption">
+      Definition
+      </span>
+      <span class="definition_thmlabel">5</span><span class="definition_thmtitle">Дифференциальная форма, базисные формы и обратный образ</span></div>
+    <div class="thm_thmcontent"><p>   <em>Дифференциальной \(k\)-формой</em> на \(\mathbb {R}^m\) называется отображение \(\omega : \mathbb {R}^m \to \Lambda ^k(\mathbb {R}^m)\). Для отображения \(f : \mathbb {R}^d \to \mathbb {R}^m\) ее <em>обратный образ</em> \(f^*\omega : \mathbb {R}^d \to \Lambda ^k(\mathbb {R}^d)\) определяется в каждой точке \(x \in \mathbb {R}^d\) формулой </p>
+<div class="displaymath" id="a0000000013">
+  \[  (f^*\omega )(x)(v_0, \dots , v_{k-1}) := \omega (f(x))\big(Df(x) \cdot v_0, \dots , Df(x) \cdot v_{k-1}\big).  \]
+</div>
+<p> Для мультииндекса \(q : \operatorname {Fin} k \to \operatorname {Fin} d\) базисная форма \(\mathrm{basisAlt}_q \in \Lambda ^k(\mathbb {R}^d)\) задается определителем \(\det (v_i(q_j))_{i,j}\), а \(\operatorname {ev}_u(\alpha ) := \alpha (u)\) (<span class="ttfamily">evalAltCLM</span>) — непрерывный линейный функционал вычисления на кортеже \(u\). </p>
+</div>
+
+    <a class="latex_link" href="sect0001.html#rem:det_alt">LaTeX</a>
+    
+    
+  <div class="tooltip">
+      <span class="lean_link">Lean</span>
+      <ul class="tooltip_list">
+        
+           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.DiffForm" class="lean_decl">SingularStokes.DiffForm</a></li>
+        
+           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.pullbackForm" class="lean_decl">SingularStokes.pullbackForm</a></li>
+        
+           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.basisAlt" class="lean_decl">SingularStokes.basisAlt</a></li>
+        
+           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.evalAltCLM" class="lean_decl">SingularStokes.evalAltCLM</a></li>
         
       </ul>
   </div>
@@ -918,7 +918,7 @@ graphContainer.graphviz({useWorker: true})
     .width(width)
     .height(height)
     .fit(true)
-    .renderDot(`strict digraph "" {	graph [bgcolor=transparent];	node [label="\N",		penwidth=1.8	];	edge [arrowhead=vee];	"prop:domain_to_cube"	[color=green,		fillcolor="#1CAC78",		label=domain_to_cube,		shape=ellipse,		style=filled];	"thm:stokes_chains"	[color=green,		fillcolor="#1CAC78",		label=stokes_chains,		shape=ellipse,		style=filled];	"thm:boundary_sq"	[color=green,		fillcolor="#1CAC78",		label=boundary_sq,		shape=ellipse,		style=filled];	"lem:cubical_identity"	[color=green,		fillcolor="#1CAC78",		label=cubical_identity,		shape=ellipse,		style=filled];	"lem:cubical_identity" -> "thm:boundary_sq";	"lem:ext_deriv_as_div"	[color=green,		fillcolor="#1CAC78",		label=ext_deriv_as_div,		shape=ellipse,		style=filled];	"prop:dim2_dim3"	[color=green,		fillcolor="#1CAC78",		label=dim2_dim3,		shape=ellipse,		style=filled];	"lem:ext_deriv_as_div" -> "prop:dim2_dim3";	"thm:stokes_std_cube"	[color=green,		fillcolor="#1CAC78",		label=stokes_std_cube,		shape=ellipse,		style=filled];	"lem:ext_deriv_as_div" -> "thm:stokes_std_cube";	"thm:stokes_cube"	[color=green,		fillcolor="#1CAC78",		label=stokes_cube,		shape=ellipse,		style=filled];	"thm:stokes_std_cube" -> "thm:stokes_cube";	"thm:stokes_cube" -> "thm:stokes_chains";	"def:singular_cube"	[color=green,		fillcolor="#B0ECA3",		label=singular_cube,		shape=box,		style=filled];	"prop:reverse_cube"	[color=green,		fillcolor="#1CAC78",		label=reverse_cube,		shape=ellipse,		style=filled];	"def:singular_cube" -> "prop:reverse_cube"	[style=dashed];	"def:singular_chain"	[color=green,		fillcolor="#B0ECA3",		label=singular_chain,		shape=box,		style=filled];	"def:singular_cube" -> "def:singular_chain"	[style=dashed];	"lem:face_matching"	[color=green,		fillcolor="#1CAC78",		label=face_matching,		shape=ellipse,		style=filled];	"def:singular_cube" -> "lem:face_matching"	[style=dashed];	"lem:open_cube_ae"	[color=green,		fillcolor="#1CAC78",		label=open_cube_ae,		shape=ellipse,		style=filled];	"def:singular_cube" -> "lem:open_cube_ae"	[style=dashed];	"def:singular_chain" -> "thm:boundary_sq"	[style=dashed];	"def:singular_chain" -> "thm:stokes_cube"	[style=dashed];	"lem:face_matching" -> "thm:stokes_cube";	"lem:open_cube_ae" -> "prop:domain_to_cube";	"lem:cube_congr"	[color=green,		fillcolor="#1CAC78",		label=cube_congr,		shape=ellipse,		style=filled];	"lem:open_cube_ae" -> "lem:cube_congr";	"lem:face_basic"	[color=green,		fillcolor="#1CAC78",		label=face_basic,		shape=ellipse,		style=filled];	"lem:face_basic" -> "thm:stokes_std_cube";	"lem:face_basic" -> "def:singular_cube"	[style=dashed];	"def:pullback"	[color=green,		fillcolor="#B0ECA3",		label=pullback,		shape=box,		style=filled];	"def:pullback" -> "def:singular_cube"	[style=dashed];	"def:div_field"	[color=green,		fillcolor="#B0ECA3",		label=div_field,		shape=box,		style=filled];	"def:pullback" -> "def:div_field"	[style=dashed];	"lem:alt_basis"	[color=green,		fillcolor="#1CAC78",		label=alt_basis,		shape=ellipse,		style=filled];	"def:pullback" -> "lem:alt_basis"	[style=dashed];	"def:div_field" -> "lem:ext_deriv_as_div"	[style=dashed];	"lem:alt_basis" -> "prop:domain_to_cube";	"lem:alt_basis" -> "prop:dim2_dim3";	"lem:local_pullback_naturality"	[color=green,		fillcolor="#1CAC78",		label=local_pullback_naturality,		shape=ellipse,		style=filled];	"lem:alt_basis" -> "lem:local_pullback_naturality";	"lem:local_pullback_naturality" -> "thm:stokes_cube";	"lem:fderiv_face"	[color=green,		fillcolor="#1CAC78",		label=fderiv_face,		shape=ellipse,		style=filled];	"lem:fderiv_face" -> "lem:face_matching";	"def:face_inclusion"	[color=green,		fillcolor="#B0ECA3",		label=face_inclusion,		shape=box,		style=filled];	"def:face_inclusion" -> "lem:cubical_identity"	[style=dashed];	"def:face_inclusion" -> "lem:face_basic"	[style=dashed];	"def:face_inclusion" -> "lem:fderiv_face"	[style=dashed];}`)
+    .renderDot(`strict digraph "" {	graph [bgcolor=transparent];	node [label="\N",		penwidth=1.8	];	edge [arrowhead=vee];	"lem:face_matching"	[color=green,		fillcolor="#1CAC78",		label=face_matching,		shape=ellipse,		style=filled];	"thm:stokes_cube"	[color=green,		fillcolor="#1CAC78",		label=stokes_cube,		shape=ellipse,		style=filled];	"lem:face_matching" -> "thm:stokes_cube";	"thm:stokes_chains"	[color=green,		fillcolor="#1CAC78",		label=stokes_chains,		shape=ellipse,		style=filled];	"thm:stokes_cube" -> "thm:stokes_chains";	"prop:reverse_cube"	[color=green,		fillcolor="#1CAC78",		label=reverse_cube,		shape=ellipse,		style=filled];	"def:div_field"	[color=green,		fillcolor="#B0ECA3",		label=div_field,		shape=box,		style=filled];	"lem:ext_deriv_as_div"	[color=green,		fillcolor="#1CAC78",		label=ext_deriv_as_div,		shape=ellipse,		style=filled];	"def:div_field" -> "lem:ext_deriv_as_div"	[style=dashed];	"prop:dim2_dim3"	[color=green,		fillcolor="#1CAC78",		label=dim2_dim3,		shape=ellipse,		style=filled];	"lem:ext_deriv_as_div" -> "prop:dim2_dim3";	"thm:stokes_std_cube"	[color=green,		fillcolor="#1CAC78",		label=stokes_std_cube,		shape=ellipse,		style=filled];	"lem:ext_deriv_as_div" -> "thm:stokes_std_cube";	"thm:stokes_std_cube" -> "thm:stokes_cube";	"rem:det_alt"	[color=green,		fillcolor="#B0ECA3",		label=det_alt,		shape=box,		style=filled];	"rem:det_alt" -> "def:div_field"	[style=dashed];	"def:singular_cube"	[color=green,		fillcolor="#B0ECA3",		label=singular_cube,		shape=box,		style=filled];	"rem:det_alt" -> "def:singular_cube"	[style=dashed];	"lem:alt_basis"	[color=green,		fillcolor="#1CAC78",		label=alt_basis,		shape=ellipse,		style=filled];	"rem:det_alt" -> "lem:alt_basis"	[style=dashed];	"def:singular_cube" -> "lem:face_matching"	[style=dashed];	"def:singular_cube" -> "prop:reverse_cube"	[style=dashed];	"lem:open_cube_ae"	[color=green,		fillcolor="#1CAC78",		label=open_cube_ae,		shape=ellipse,		style=filled];	"def:singular_cube" -> "lem:open_cube_ae"	[style=dashed];	"def:singular_chain"	[color=green,		fillcolor="#B0ECA3",		label=singular_chain,		shape=box,		style=filled];	"def:singular_cube" -> "def:singular_chain"	[style=dashed];	"lem:alt_basis" -> "prop:dim2_dim3";	"lem:local_pullback_naturality"	[color=green,		fillcolor="#1CAC78",		label=local_pullback_naturality,		shape=ellipse,		style=filled];	"lem:alt_basis" -> "lem:local_pullback_naturality";	"prop:domain_to_cube"	[color=green,		fillcolor="#1CAC78",		label=domain_to_cube,		shape=ellipse,		style=filled];	"lem:alt_basis" -> "prop:domain_to_cube";	"lem:open_cube_ae" -> "prop:domain_to_cube";	"lem:cube_congr"	[color=green,		fillcolor="#1CAC78",		label=cube_congr,		shape=ellipse,		style=filled];	"lem:open_cube_ae" -> "lem:cube_congr";	"def:singular_chain" -> "thm:stokes_cube"	[style=dashed];	"thm:boundary_sq"	[color=green,		fillcolor="#1CAC78",		label=boundary_sq,		shape=ellipse,		style=filled];	"def:singular_chain" -> "thm:boundary_sq"	[style=dashed];	"lem:local_pullback_naturality" -> "thm:stokes_cube";	"lem:cubical_identity"	[color=green,		fillcolor="#1CAC78",		label=cubical_identity,		shape=ellipse,		style=filled];	"lem:cubical_identity" -> "thm:boundary_sq";	"lem:face_basic"	[color=green,		fillcolor="#1CAC78",		label=face_basic,		shape=ellipse,		style=filled];	"lem:face_basic" -> "thm:stokes_std_cube";	"lem:face_basic" -> "def:singular_cube"	[style=dashed];	"lem:fderiv_face"	[color=green,		fillcolor="#1CAC78",		label=fderiv_face,		shape=ellipse,		style=filled];	"lem:fderiv_face" -> "lem:face_matching";	"def:face_inclusion"	[color=green,		fillcolor="#B0ECA3",		label=face_inclusion,		shape=box,		style=filled];	"def:face_inclusion" -> "lem:cubical_identity"	[style=dashed];	"def:face_inclusion" -> "lem:face_basic"	[style=dashed];	"def:face_inclusion" -> "lem:fderiv_face"	[style=dashed];}`)
     .on("end", interactive);
 
 latexLabelEscaper = function(label) {

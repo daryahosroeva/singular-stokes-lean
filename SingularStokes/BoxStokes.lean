@@ -3,7 +3,7 @@ Copyright (c) 2026 Daria. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daria
 -/
-import SingularStokes.Faces
+import SingularStokes.StandardCube
 import SingularStokes.Pullback
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 
@@ -40,7 +40,7 @@ private lemma divField_contDiffOn {k : ℕ} {U : Set (Fin (k + 1) → ℝ)}
   rw [divField_eq_comp]
   exact (divFieldCLM i).contDiff.comp_contDiffOn hη
 
-/-- Лемма 3.1: представление внешнего дифференциала как дивергенции поля divField. -/
+/-- представление внешнего дифференциала как дивергенции поля divField. -/
 theorem extDeriv_eq_div {k : ℕ} {U : Set (Fin (k + 1) → ℝ)} (hU : IsOpen U)
     {η : DiffForm k (k + 1)} (hη : ContDiffOn ℝ ⊤ η U)
     {x : Fin (k + 1) → ℝ} (hx : x ∈ U) :
@@ -59,7 +59,7 @@ theorem extDeriv_eq_div {k : ℕ} {U : Set (Fin (k + 1) → ℝ)} (hU : IsOpen U
     evalAltCLM_apply, smul_eq_mul, zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
   rfl
 
-/-- Теорема 3.1: теорема Стокса на стандартном единичном кубе I^{k+1}. -/
+/-- теорема Стокса на стандартном единичном кубе I^{k+1}. -/
 theorem stokes_std_cube {k : ℕ} {U : Set (Fin (k + 1) → ℝ)}
     (hU : IsOpen U) (hsub : unitCube (k + 1) ⊆ U)
     {η : DiffForm k (k + 1)} (hη : ContDiffOn ℝ ⊤ η U) :
