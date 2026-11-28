@@ -401,15 +401,15 @@ T(i, j) := (-1)^{i + j}\Big[\big((\sigma_{(i,\mathrm{true})})_{(j,\mathrm{true})
 
 \begin{proposition}[Переход от интеграла по области к сингулярному кубу] \label{prop:domain_to_cube}
 (\lean{integral_domain_eq_integrateCube}).
-Пусть $A, D \subseteq \R^n$, $\sigma \in \mathcal{Q}_n(A)$, причем:
+Пусть $A, D \subseteq \R^n$, $s \in \{1, -1\}$ и $\sigma \in \mathcal{Q}_n(A)$, причем:
 \begin{enumerate}
     \item $\mu(D \setminus D^\circ) = 0$;
     \item $\sigma$ биективно отображает открытый куб $(0, 1)^n$ на внутренность $D^\circ$;
-    \item $\det D\sigma(x) > 0$ для всех $x \in (0, 1)^n$.
+    \item $s \cdot \det D\sigma(x) \ge 0$ для всех $x \in (0, 1)^n$ (т.\,е.\ $\det D\sigma(x) \ge 0$ при $s = 1$ и $\det D\sigma(x) \le 0$ при $s = -1$).
 \end{enumerate}
 Тогда для любой $n$-формы $\omega : \R^n \to \Lambda^n(\R^n)$ выполняется равенство
 \begin{equation} \label{eq:domain_to_cube}
-\int_{D} \omega(y)(e_0, \dots, e_{n-1})\,dy = \int_{\sigma} \omega.
+\int_{D} \omega(y)(e_0, \dots, e_{n-1})\,dy = s \int_{\sigma} \omega.
 \end{equation}
 \end{proposition}
 \begin{proof}

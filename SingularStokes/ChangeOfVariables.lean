@@ -10,7 +10,8 @@ import Mathlib.LinearAlgebra.Determinant
 /-!
 # ChangeOfVariables
 
-Change-of-variables bridge from measurable domains in `ℝ^n` to smooth singular `n`-cubes,
+Change-of-variables bridge from measurable domains in `ℝ^n` to smooth singular `n`-cubes
+(with arbitrary orientation sign `s ∈ {1, -1}` and non-strict Jacobian sign condition),
 and orientation reversal of singular cubes (`integrateCube_reverse`).
 -/
 
@@ -59,15 +60,17 @@ private lemma alternating_comp_linearMap_det {n : ℕ}
       α.toAlternatingMap.map_eq_zero_of_eq (fun j => Pi.single (q j) 1) (by rw [hab]) hne
     simp [hzero]
 
-/-- Предложение 5.1: переход от интеграла по области D ⊆ ℝ^n к интегралу по кубу σ. -/
+/-- Предложение 5.1: универсальный переход от интеграла по области D ⊆ ℝ^n к интегралу по кубу σ.
+Параметр `s` (знак ориентации) равен `1` при `det Dσ ≥ 0` и `-1` при `det Dσ ≤ 0`. -/
 theorem integral_domain_eq_integrateCube {n : ℕ} {A D : Set (Fin n → ℝ)}
+    (s : ℝ) (hs : s = 1 ∨ s = -1)
     (hbdry : volume (D \ interior D) = 0)
     (σ : SmoothSingularCube n n A)
     (hbij : BijOn σ.toFun (openUnitCube n) (interior D))
     (hdet : ∀ x ∈ openUnitCube n,
-      0 < LinearMap.det (fderiv ℝ σ.toFun x : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))
+      0 ≤ s * LinearMap.det (fderiv ℝ σ.toFun x : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))
     (ω : DiffForm n n) :
-    ∫ y in D, ω y (fun j => Pi.single j 1) = integrateCube σ ω := by
+    ∫ y in D, ω y (fun j => Pi.single j 1) = s * integrateCube σ ω := by
   rcases σ.exists_open_nbhd with ⟨U, hU, hsub, hsmooth, _⟩
   have hD_ae : D =ᵐ[volume] interior D := by
     rw [MeasureTheory.ae_eq_set]
@@ -82,13 +85,22 @@ theorem integral_domain_eq_integrateCube {n : ℕ} {A D : Set (Fin n → ℝ)}
   rw [MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul volume
     hopen_meas hf' hbij.injOn]
   unfold integrateCube
-  rw [← setIntegral_congr_set (openUnitCube_ae_eq_unitCube n)]
+  rw [← setIntegral_congr_set (openUnitCube_ae_eq_unitCube n), ← integral_const_mul]
   refine setIntegral_congr_fun hopen_meas fun x hx => ?_
-  have hpos : 0 < LinearMap.det (fderiv ℝ σ.toFun x : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) := hdet x hx
   change |LinearMap.det (fderiv ℝ σ.toFun x : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))| *
       ω (σ.toFun x) (fun j => Pi.single j 1) =
-    ω (σ.toFun x) (fun j => fderiv ℝ σ.toFun x (Pi.single j 1))
-  rw [abs_of_pos hpos, alternating_comp_linearMap_det]
+    s * ω (σ.toFun x) (fun j => fderiv ℝ σ.toFun x (Pi.single j 1))
+  rw [alternating_comp_linearMap_det]
+  have habs :
+      |LinearMap.det (fderiv ℝ σ.toFun x : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))| =
+        s * LinearMap.det (fderiv ℝ σ.toFun x : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) := by
+    have h := hdet x hx
+    rcases hs with rfl | rfl
+    · rw [one_mul] at h ⊢
+      exact abs_of_nonneg h
+    · rw [abs_of_nonpos (by linarith)]
+      ring
+  rw [habs, mul_assoc]
 
 /-- Отражение i-й координаты на единичном кубе: t_i ↦ 1 - t_i. -/
 def reverseCoord {k : ℕ} (i : Fin k) (t : Fin k → ℝ) : Fin k → ℝ :=

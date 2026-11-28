@@ -1,5 +1,5 @@
 name = "singular-stokes-lean"
-version = "0.1.0"
+version = "1.0.0"
 keywords = ["math"]
 defaultTargets = ["SingularStokes"]
 
@@ -8,10 +8,6 @@ pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
-
-[[require]]
-name = "checkdecls"
-git = "https://github.com/PatrickMassot/checkdecls.git"
 
 [[require]]
 name = "mathlib"

@@ -315,9 +315,9 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 \lean{SingularStokes.integral_domain_eq_integrateCube}
 \uses{def:singular_cube}
 \leanok
-Пусть $A, D \subseteq \mathbb{R}^n$, $\mu(D \setminus D^\circ) = 0$, а куб $\sigma \in \mathcal{Q}_n(A)$ отображает открытый куб $(0, 1)^n$ биективно на $D^\circ$ с $\det D\sigma(x) > 0$ для всех $x \in (0, 1)^n$. Тогда для любой $n$-формы $\omega : \mathbb{R}^n \to \Lambda^n(\mathbb{R}^n)$ выполняется
+Пусть $A, D \subseteq \mathbb{R}^n$, $s \in \{1, -1\}$, $\mu(D \setminus D^\circ) = 0$, а куб $\sigma \in \mathcal{Q}_n(A)$ отображает открытый куб $(0, 1)^n$ биективно на $D^\circ$ с $s \cdot \det D\sigma(x) \ge 0$ для всех $x \in (0, 1)^n$. Тогда для любой $n$-формы $\omega : \mathbb{R}^n \to \Lambda^n(\mathbb{R}^n)$ выполняется
 \[
-\int_{D} \omega(y)(e_0, \dots, e_{n-1})\,dy = \int_{\sigma} \omega.
+\int_{D} \omega(y)(e_0, \dots, e_{n-1})\,dy = s \int_{\sigma} \omega.
 \]
 \end{proposition}
 \begin{proof}
