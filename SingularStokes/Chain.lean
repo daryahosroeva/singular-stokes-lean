@@ -1,0 +1,158 @@
+/-
+Copyright (c) 2026 Daria. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Daria
+-/
+import SingularStokes.SingularCube
+import Mathlib.Data.Finsupp.Basic
+import Mathlib.Algebra.BigOperators.Finsupp.Basic
+
+/-!
+# Chain
+
+Singular chains, boundary operator `∂`, integration over chains, and `∂² = 0`.
+-/
+
+noncomputable section
+
+open Finset
+
+namespace SingularStokes
+
+/-- Сингулярная k-мерная цепь в открытом множестве A ⊆ ℝ^m. -/
+abbrev SingularChain (k m : ℕ) (A : Set (Fin m → ℝ)) :=
+  SmoothSingularCube k m A →₀ ℤ
+
+/-- Граница одного сингулярного (k+1)-мерного куба: ∂σ = ∑ (-1)^i (σ_{(i,1)} - σ_{(i,0)}). -/
+def boundaryCube {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (σ : SmoothSingularCube (k + 1) m A) : SingularChain k m A :=
+  ∑ i : Fin (k + 1),
+    ((-1 : ℤ) ^ (i : ℕ)) •
+      (Finsupp.single (singularFace σ i true) 1 - Finsupp.single (singularFace σ i false) 1)
+
+/-- Оператор границы ∂ : C_{k+1}(A) →+ C_k(A), продолженный на цепи по ℤ-линейности. -/
+def boundary {k m : ℕ} {A : Set (Fin m → ℝ)} :
+    SingularChain (k + 1) m A →+ SingularChain k m A :=
+  Finsupp.liftAddHom fun σ =>
+    { toFun := fun a : ℤ => a • boundaryCube σ
+      map_zero' := zero_zsmul _
+      map_add' := fun a b => add_zsmul (boundaryCube σ) a b }
+
+/-- Интеграл k-формы ω по сингулярной k-мерной цепи c. -/
+def integrateChain {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (c : SingularChain k m A) (ω : DiffForm k m) : ℝ :=
+  c.sum fun σ a => (a : ℝ) * integrateCube σ ω
+
+/-- Граница элементарной цепи из одного куба с коэффициентом a. -/
+theorem boundary_single {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (σ : SmoothSingularCube (k + 1) m A) (a : ℤ) :
+    boundary (Finsupp.single σ a) = a • boundaryCube σ := by
+  simp [boundary]
+
+/-- Кубическое тождество для последовательного взятия граней куба при a ≤ b. -/
+theorem singularFace_singularFace {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (σ : SmoothSingularCube (k + 2) m A) {a b : Fin (k + 1)} (hab : a ≤ b) (ε δ : Bool) :
+    singularFace (singularFace σ b.succ δ) a ε =
+      singularFace (singularFace σ a.castSucc ε) b δ := by
+  apply SmoothSingularCube.ext
+  funext s
+  simp only [singularFace, Function.comp_apply]
+  rw [faceInclusion_comp_faceInclusion hab ε δ s]
+
+/-- Тождество ∂(∂σ) = 0 для одного сингулярного куба. -/
+theorem boundary_boundaryCube {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (σ : SmoothSingularCube (k + 2) m A) :
+    boundary (boundaryCube σ) = 0 := by
+  let term (i : Fin (k + 2)) (j : Fin (k + 1)) : SingularChain k m A :=
+    ((-1 : ℤ) ^ ((i : ℕ) + (j : ℕ))) •
+      ((Finsupp.single (singularFace (singularFace σ i true) j true) 1 -
+        Finsupp.single (singularFace (singularFace σ i true) j false) 1) -
+       (Finsupp.single (singularFace (singularFace σ i false) j true) 1 -
+        Finsupp.single (singularFace (singularFace σ i false) j false) 1))
+  have hexpand : boundary (boundaryCube σ) = ∑ i : Fin (k + 2), ∑ j : Fin (k + 1), term i j := by
+    unfold boundaryCube
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_zsmul, map_sub, boundary_single, boundary_single, one_zsmul, one_zsmul]
+    unfold boundaryCube
+    rw [← Finset.sum_sub_distrib, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← smul_sub, ← mul_smul, ← pow_add]
+  have hcancel : ∀ {a b : Fin (k + 1)}, a ≤ b → term b.succ a + term a.castSucc b = 0 := by
+    intro a b hab
+    simp only [term]
+    rw [singularFace_singularFace σ hab true true,
+      singularFace_singularFace σ hab false true,
+      singularFace_singularFace σ hab true false,
+      singularFace_singularFace σ hab false false]
+    have hpow :
+        (-1 : ℤ) ^ ((b.succ : ℕ) + (a : ℕ)) =
+          -((-1 : ℤ) ^ ((a.castSucc : ℕ) + (b : ℕ))) := by
+      simp only [Fin.val_succ, Fin.val_castSucc]
+      rw [show b.val + 1 + a.val = (a.val + b.val) + 1 by omega, pow_succ]
+      ring
+    rw [hpow, neg_smul]
+    set X := Finsupp.single (singularFace (singularFace σ a.castSucc true) b true) (1 : ℤ)
+    set Y := Finsupp.single (singularFace (singularFace σ a.castSucc false) b true) (1 : ℤ)
+    set Z := Finsupp.single (singularFace (singularFace σ a.castSucc true) b false) (1 : ℤ)
+    set W := Finsupp.single (singularFace (singularFace σ a.castSucc false) b false) (1 : ℤ)
+    have hswap : (X - Y) - (Z - W) = (X - Z) - (Y - W) := by abel
+    rw [hswap, neg_add_cancel]
+  rw [hexpand, ← Fintype.sum_prod_type']
+  let S_lt : Finset (Fin (k + 2) × Fin (k + 1)) :=
+    Finset.univ.filter fun p => (p.2 : ℕ) < (p.1 : ℕ)
+  let S_le : Finset (Fin (k + 2) × Fin (k + 1)) :=
+    Finset.univ.filter fun p => ¬ (p.2 : ℕ) < (p.1 : ℕ)
+  have hsplit : (∑ p : Fin (k + 2) × Fin (k + 1), term p.1 p.2) =
+      (∑ p ∈ S_lt, term p.1 p.2) + (∑ p ∈ S_le, term p.1 p.2) :=
+    (Finset.sum_filter_add_sum_filter_not Finset.univ
+      (fun p : Fin (k + 2) × Fin (k + 1) => (p.2 : ℕ) < (p.1 : ℕ))
+      (fun p => term p.1 p.2)).symm
+  rw [hsplit]
+  have hbij : (∑ p ∈ S_lt, term p.1 p.2) = ∑ p ∈ S_le, - term p.1 p.2 := by
+    symm
+    refine Finset.sum_bij
+      (fun p hp => (p.2.succ, ⟨p.1.val, by
+        simp only [S_le, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hp
+        have := p.2.isLt; omega⟩))
+      ?_ ?_ ?_ ?_
+    · intro p hp
+      simp only [S_lt, S_le, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hp ⊢
+      simp only [Fin.val_succ]
+      omega
+    · intro p₁ _ p₂ _ heq
+      simp only [Prod.mk.injEq, Fin.ext_iff, Fin.val_succ] at heq
+      ext
+      · exact heq.2
+      · omega
+    · intro q hq
+      simp only [S_lt, Finset.mem_filter, Finset.mem_univ, true_and] at hq
+      refine ⟨(q.2.castSucc, ⟨q.1.val - 1, by have := q.1.isLt; omega⟩), ?_, ?_⟩
+      · simp only [S_le, Finset.mem_filter, Finset.mem_univ, true_and, not_lt, Fin.val_castSucc]
+        omega
+      · ext
+        · simp only [Fin.val_succ]; omega
+        · rfl
+    · intro p hp
+      simp only [S_le, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hp
+      let a : Fin (k + 1) := ⟨p.1.val, by have := p.2.isLt; omega⟩
+      have ha : a.castSucc = p.1 := by ext; rfl
+      have hab : a ≤ p.2 := Fin.le_def.mpr hp
+      have hc := hcancel hab
+      rw [ha] at hc
+      exact (eq_neg_of_add_eq_zero_left hc).symm
+  rw [hbij, Finset.sum_neg_distrib, neg_add_cancel]
+
+/-- Теорема 4.1: тождество ∂(∂c) = 0. -/
+theorem boundary_boundary {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (c : SingularChain (k + 2) m A) :
+    boundary (boundary c) = 0 := by
+  induction c using Finsupp.induction_linear with
+  | zero => simp
+  | add c₁ c₂ h₁ h₂ => simp [h₁, h₂]
+  | single σ a =>
+    rw [boundary_single, map_zsmul, boundary_boundaryCube, smul_zero]
+
+end SingularStokes
+
+end
