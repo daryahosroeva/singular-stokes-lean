@@ -54,6 +54,7 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
 \end{lemma}
 \begin{proof}
 \uses{def:face_inclusion}
+\leanok
 Отображение $\iota_{i,\varepsilon}(t) = \iota_{i,\mathrm{false}}(t) + \operatorname{val}(\varepsilon)\, e_i$ является суммой линейного отображения $\iota_{i,\mathrm{false}}$ и константы, поэтому $D\iota_{i,\varepsilon}(t) = \iota_{i,\mathrm{false}}$. Подстановка $t = e_j$ в определение $\iota_{i,\mathrm{false}}$ дает единицу ровно в координате $r = \delta_i(j)$ и нули в остальных координатах.
 \end{proof}
 
@@ -69,6 +70,7 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
 \end{lemma}
 \begin{proof}
 \uses{def:face_inclusion}
+\leanok
 Пусть $s \in \mathbb{R}^k$ и $r \in \operatorname{Fin}(k + 2)$. Поскольку $a < b + 1$, непосредственная проверка по определению $\iota$ дает для обеих частей равенства одинаковое значение в $r$-й координате: $s_r$ при $r < a$, $\operatorname{val}(\varepsilon)$ при $r = a$, $s_{r-1}$ при $a < r < b + 1$, $\operatorname{val}(\delta)$ при $r = b + 1$ и $s_{r-2}$ при $r > b + 1$.
 \end{proof}
 
@@ -104,6 +106,7 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
 \end{lemma}
 \begin{proof}
 \uses{def:pullback}
+\leanok
 1. Так как $U$ и $A$ открыты, на $U$ бесконечно дифференцируемы композиция $x \mapsto \omega(f(x))$ и отображение производной $x \mapsto Df(x)$. Поскольку подстановка непрерывного линейного оператора в кососимметрическую форму полилинейна и непрерывна, $f^*\omega \in C^\infty(U, \Lambda^k(\mathbb{R}^d))$.
 
 2. Для любой точки $x \in U$ из открытости $U$ и $A$ и условия $f(x) \in A$ вытекают точечная гладкость $f$ в $x$ (\texttt{ContDiffAt}) и дифференцируемость $\omega$ в $f(x)$ (\texttt{DifferentiableAt}). Применение локальной теоремы естественности \texttt{extDeriv\_pullback} из Mathlib4 в точке $x$ немедленно дает $d(f^*\omega)(x) = (f^*(d\omega))(x)$.
@@ -136,6 +139,7 @@ F_i(x) := (-1)^i\, \eta(x)\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big), \
 \end{lemma}
 \begin{proof}
 \uses{def:div_field}
+\leanok
 Для каждого $i \in \operatorname{Fin}(k + 1)$ отображение $\operatorname{ev}_i : \Lambda^k(\mathbb{R}^{k+1}) \to \mathbb{R}$, $\alpha \mapsto (-1)^i\,\alpha(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)})$, является непрерывным линейным функционалом. Поэтому $F_i = \operatorname{ev}_i \circ \eta$ дифференцируемо на $U$ и
 \[
 \frac{\partial F_i}{\partial x_i}(x) = DF_i(x) \cdot e_i = \operatorname{ev}_i(D\eta(x) \cdot e_i) = (-1)^i (D\eta(x) \cdot e_i)\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big).
@@ -156,6 +160,7 @@ F_i(x) := (-1)^i\, \eta(x)\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big), \
 \end{theorem}
 \begin{proof}
 \uses{lem:ext_deriv_as_div}
+\leanok
 Векторное поле $F$ из Определения~\ref{def:div_field} непрерывно дифференцируемо на открытой окрестности $U$ компактного куба $I^{k+1}$, поэтому его дивергенция непрерывна (и интегрируема) на $I^{k+1}$. Применение теоремы о дивергенции на параллелепипеде из Mathlib4 (\texttt{integral\_divergence\_of\_hasFDerivAt\_off\_countable'}) к полю $F$ с учетом Леммы~\ref{lem:ext_deriv_as_div} дает требуемое равенство.
 \end{proof}
 
@@ -189,6 +194,7 @@ F_i(x) := (-1)^i\, \eta(x)\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big), \
 \end{lemma}
 \begin{proof}
 \uses{lem:fderiv_face, def:singular_cube}
+\leanok
 Точка $\iota_{i,\varepsilon}(t) \in I^{k+1}$ лежит в открытой окрестности гладкости $U$ куба $\sigma$. По правилу дифференцирования сложной функции и Лемме~\ref{lem:fderiv_face} для каждого $j \in \operatorname{Fin} k$ имеем:
 \[
 D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t) \cdot e_j
@@ -219,6 +225,7 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 \end{theorem}
 \begin{proof}
 \uses{lem:cubical_identity, def:singular_chain}
+\leanok
 По $\mathbb{Z}$-линейности достаточно проверить равенство для одного куба $\sigma \in \mathcal{Q}_{k+2}(A)$. Повторное раскрытие $\partial\sigma$ дает двойную сумму по $(i, j) \in \operatorname{Fin}(k + 2) \times \operatorname{Fin}(k + 1)$ и $(\delta, \varepsilon) \in \{\mathrm{false}, \mathrm{true}\}^2$. Разбивая сумму на пары $j < i$ (положив $a = j$, $b = i - 1$, $a \le b$) и пары $i \le j$ (положив $a = i$, $b = j$ и переименовав $(\delta, \varepsilon) \leftrightarrow (\varepsilon, \delta)$), получаем в силу Леммы~\ref{lem:cubical_identity} попарно совпадающие грани $(\sigma_{(b+1,\delta)})_{(a,\varepsilon)} = (\sigma_{(a,\varepsilon)})_{(b,\delta)}$ с противоположными знаками, которые взаимно уничтожаются.
 \end{proof}
 
@@ -234,6 +241,7 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 \end{theorem}
 \begin{proof}
 \uses{lem:local_pullback_naturality, thm:stokes_std_cube, lem:face_matching}
+\leanok
 Пусть $U \supseteq I^{k+1}$ --- открытая окрестность гладкости для $\sigma$ с $\sigma(U) \subseteq A$. По Лемме~\ref{lem:local_pullback_naturality} форма $\eta := \sigma^*\omega$ принадлежит $C^\infty(U, \Lambda^k(\mathbb{R}^{k+1}))$ и на $U$ выполнено $\sigma^*(d\omega) = d\eta$. Применяя Теорему~\ref{thm:stokes_std_cube} к $\eta$ и затем Лемму~\ref{lem:face_matching} на каждой грани, получаем:
 \begin{align*}
 \int_{\sigma} d\omega
@@ -256,6 +264,7 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 \end{theorem}
 \begin{proof}
 \uses{thm:stokes_cube, def:singular_chain}
+\leanok
 Немедленно следует из Теоремы~\ref{thm:stokes_cube} индукцией по конечной поддержке цепи $c$ (\texttt{Finsupp.induction}) и $\mathbb{Z}$-линейности оператора $\partial$ и интеграла по цепям.
 \end{proof}
 
@@ -275,6 +284,7 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 \end{proposition}
 \begin{proof}
 \uses{def:singular_cube}
+\leanok
 Для любой $n$-формы на $\mathbb{R}^n$ выполняется $(\sigma^*\omega)(x)(e_0, \dots, e_{n-1}) = \det D\sigma(x) \cdot \omega(\sigma(x))(e_0, \dots, e_{n-1})$. Поскольку $D \setminus D^\circ$ и $I^n \setminus (0, 1)^n$ имеют нулевую меру Лебега, формула замены переменных из Mathlib4 (\texttt{integral\_image\_eq\_integral\_abs\_det\_fderiv\_smul}) с учетом $\det D\sigma > 0$ дает искомое равенство.
 \end{proof}
 
@@ -296,5 +306,6 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 \end{proposition}
 \begin{proof}
 \uses{lem:ext_deriv_as_div}
+\leanok
 Непосредственные частные случаи Леммы~\ref{lem:ext_deriv_as_div} при $k = 1$ и $k = 2$.
 \end{proof}
