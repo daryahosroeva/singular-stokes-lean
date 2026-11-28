@@ -10,7 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 /-!
 # Pullback
 
-Differential `k`-forms on `ℝ^m`, pullback along maps `f : ℝ^d → ℝ^m`,
+Differential `k`-forms on `ℝ^m`, basis alternating forms, pullback along maps `f : ℝ^d → ℝ^m`,
 smoothness on open sets, and local naturality `d(f*ω) = f*(dω)`.
 -/
 
@@ -50,8 +50,8 @@ private lemma contDiffOn_finset_prod {ι E : Type*} [NormedAddCommGroup E] [Norm
     exact (hg a (Finset.mem_insert_self a s)).mul
       (ih fun i hi => hg i (Finset.mem_insert_of_mem hi))
 
-/-- Базисная кососимметрическая k-форма det(v_r(q_s)) на ℝ^d. -/
-private def basisAlt {d k : ℕ} (q : Fin k → Fin d) : (Fin d → ℝ) [⋀^Fin k]→L[ℝ] ℝ :=
+/-- Базисная кососимметрическая k-форма dx_{q_0} ∧ ... ∧ dx_{q_{k-1}} на ℝ^d. -/
+def basisAlt {d k : ℕ} (q : Fin k → Fin d) : (Fin d → ℝ) [⋀^Fin k]→L[ℝ] ℝ :=
   let π : (Fin d → ℝ) →ₗ[ℝ] (Fin k → ℝ) :=
     { toFun := fun v r => v (q r)
       map_add' := fun _ _ => rfl
@@ -81,11 +81,12 @@ private def basisAlt {d k : ℕ} (q : Fin k → Fin d) : (Fin d → ℝ) [⋀^Fi
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
               nsmul_eq_mul]
 
-private lemma basisAlt_apply {d k : ℕ} (q : Fin k → Fin d) (v : Fin k → (Fin d → ℝ)) :
+/-- Значение базисной формы `basisAlt q` на кортеже векторов — определитель матрицы координат. -/
+theorem basisAlt_apply {d k : ℕ} (q : Fin k → Fin d) (v : Fin k → (Fin d → ℝ)) :
     basisAlt q v = Matrix.det (Matrix.of fun i j => v i (q j)) := rfl
 
 /-- Разложение значения k-формы по стандартному базису пространства ℝ^d. -/
-private lemma alternating_basis_expand {d k : ℕ} (β : (Fin d → ℝ) [⋀^Fin k]→L[ℝ] ℝ)
+theorem alternating_basis_expand {d k : ℕ} (β : (Fin d → ℝ) [⋀^Fin k]→L[ℝ] ℝ)
     (v : Fin k → (Fin d → ℝ)) :
     β v = ∑ q : Fin k → Fin d, (∏ r : Fin k, v r (q r)) * β (fun r => Pi.single (q r) 1) := by
   have hv : v = fun r => ∑ j : Fin d, v r j • Pi.single j (1 : ℝ) := by
@@ -137,7 +138,7 @@ private lemma alternating_eq_sum_basisAlt {d k : ℕ} (β : (Fin d → ℝ) [⋀
   rw [hsum, ← mul_assoc, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)), one_mul]
 
 /-- Непрерывный линейный функционал вычисления k-формы на фиксированном наборе векторов. -/
-private def evalAltCLM {m k : ℕ} (u : Fin k → (Fin m → ℝ)) :
+def evalAltCLM {m k : ℕ} (u : Fin k → (Fin m → ℝ)) :
     ((Fin m → ℝ) [⋀^Fin k]→L[ℝ] ℝ) →L[ℝ] ℝ :=
   LinearMap.mkContinuous
     { toFun := fun α => α u
@@ -148,9 +149,14 @@ private def evalAltCLM {m k : ℕ} (u : Fin k → (Fin m → ℝ)) :
       rw [mul_comm]
       exact α.le_opNorm u
 
+@[simp]
+theorem evalAltCLM_apply {m k : ℕ} (u : Fin k → (Fin m → ℝ))
+    (α : (Fin m → ℝ) [⋀^Fin k]→L[ℝ] ℝ) :
+    evalAltCLM u α = α u := rfl
+
 /-- Лемма 2.1 (часть 1): гладкость обратного образа на открытом множестве U. -/
 theorem pullbackForm_contDiffOn {d m k : ℕ} {U : Set (Fin d → ℝ)} {A : Set (Fin m → ℝ)}
-    (hU : IsOpen U) (_hA : IsOpen A)
+    (hU : IsOpen U)
     {f : (Fin d → ℝ) → (Fin m → ℝ)} (hf : ContDiffOn ℝ ⊤ f U) (hmap : MapsTo f U A)
     {ω : DiffForm k m} (hω : ContDiffOn ℝ ⊤ ω A) :
     ContDiffOn ℝ ⊤ (pullbackForm f ω) U := by

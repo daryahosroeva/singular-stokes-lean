@@ -8,7 +8,7 @@ import SingularStokes.BoxStokes
 /-!
 # Dim2Dim3
 
-Coordinate formulas for `extDeriv` in dimensions `2` (Green's theorem) and `3`.
+Coordinate formulas for `extDeriv` and explicit form constructors in dimensions `2` and `3`.
 -/
 
 noncomputable section
@@ -76,5 +76,76 @@ theorem extDeriv_dim3 {A : Set (Fin 3 → ℝ)} (hA : IsOpen A)
   rw [hn, fderiv_neg]
   simp [sub_eq_add_neg]
 
+/-- Конструктор 1-формы `P dx + Q dy` на ℝ². -/
+def mkForm1_dim2 (P Q : (Fin 2 → ℝ) → ℝ) : DiffForm 1 2 :=
+  fun x => P x • basisAlt ![0] + Q x • basisAlt ![1]
+
+theorem mkForm1_dim2_apply (P Q : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ)
+    (v : Fin 1 → (Fin 2 → ℝ)) :
+    mkForm1_dim2 P Q x v = P x * v 0 0 + Q x * v 0 1 := by
+  simp [mkForm1_dim2, basisAlt_apply]
+
+theorem mkForm1_dim2_contDiffOn {A : Set (Fin 2 → ℝ)} {P Q : (Fin 2 → ℝ) → ℝ}
+    (hP : ContDiffOn ℝ ⊤ P A) (hQ : ContDiffOn ℝ ⊤ Q A) :
+    ContDiffOn ℝ ⊤ (mkForm1_dim2 P Q) A :=
+  (((ContinuousLinearMap.id ℝ ℝ).smulRight (basisAlt (d := 2) ![0])).contDiff.comp_contDiffOn
+    hP).add
+    (((ContinuousLinearMap.id ℝ ℝ).smulRight (basisAlt (d := 2) ![1])).contDiff.comp_contDiffOn
+      hQ)
+
+/-- Явная формула внешнего дифференциала для `P dx + Q dy` на открытом `A ⊆ ℝ²`. -/
+theorem extDeriv_mkForm1_dim2 {A : Set (Fin 2 → ℝ)} (hA : IsOpen A)
+    {P Q : (Fin 2 → ℝ) → ℝ} (hP : ContDiffOn ℝ ⊤ P A) (hQ : ContDiffOn ℝ ⊤ Q A)
+    {x : Fin 2 → ℝ} (hx : x ∈ A) :
+    extDeriv (mkForm1_dim2 P Q) x (fun j => Pi.single j 1) =
+      fderiv ℝ Q x (Pi.single 0 1) - fderiv ℝ P x (Pi.single 1 1) := by
+  rw [extDeriv_dim2 hA (mkForm1_dim2_contDiffOn hP hQ) hx]
+  have h0 : (fun y => mkForm1_dim2 P Q y (fun _ => Pi.single 1 1)) = Q := by
+    funext y; simp [mkForm1_dim2_apply]
+  have h1 : (fun y => mkForm1_dim2 P Q y (fun _ => Pi.single 0 1)) = P := by
+    funext y; simp [mkForm1_dim2_apply]
+  rw [h0, h1]
+
+/-- Конструктор 2-формы `P dy∧dz + Q dz∧dx + R dx∧dy` на ℝ³. -/
+def mkForm2_dim3 (P Q R : (Fin 3 → ℝ) → ℝ) : DiffForm 2 3 :=
+  fun x => P x • basisAlt ![1, 2] + Q x • basisAlt ![2, 0] + R x • basisAlt ![0, 1]
+
+theorem mkForm2_dim3_apply (P Q R : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ)
+    (v : Fin 2 → (Fin 3 → ℝ)) :
+    mkForm2_dim3 P Q R x v =
+      P x * (v 0 1 * v 1 2 - v 0 2 * v 1 1) +
+      Q x * (v 0 2 * v 1 0 - v 0 0 * v 1 2) +
+      R x * (v 0 0 * v 1 1 - v 0 1 * v 1 0) := by
+  simp [mkForm2_dim3, basisAlt_apply, Matrix.det_fin_two]
+
+theorem mkForm2_dim3_contDiffOn {A : Set (Fin 3 → ℝ)} {P Q R : (Fin 3 → ℝ) → ℝ}
+    (hP : ContDiffOn ℝ ⊤ P A) (hQ : ContDiffOn ℝ ⊤ Q A) (hR : ContDiffOn ℝ ⊤ R A) :
+    ContDiffOn ℝ ⊤ (mkForm2_dim3 P Q R) A :=
+  ((((ContinuousLinearMap.id ℝ ℝ).smulRight (basisAlt (d := 3) ![1, 2])).contDiff.comp_contDiffOn
+      hP).add
+    (((ContinuousLinearMap.id ℝ ℝ).smulRight (basisAlt (d := 3) ![2, 0])).contDiff.comp_contDiffOn
+      hQ)).add
+    (((ContinuousLinearMap.id ℝ ℝ).smulRight (basisAlt (d := 3) ![0, 1])).contDiff.comp_contDiffOn
+      hR)
+
+/-- Явная формула внешнего дифференциала (дивергенции) для `P dy∧dz + Q dz∧dx + R dx∧dy` в ℝ³. -/
+theorem extDeriv_mkForm2_dim3 {A : Set (Fin 3 → ℝ)} (hA : IsOpen A)
+    {P Q R : (Fin 3 → ℝ) → ℝ}
+    (hP : ContDiffOn ℝ ⊤ P A) (hQ : ContDiffOn ℝ ⊤ Q A) (hR : ContDiffOn ℝ ⊤ R A)
+    {x : Fin 3 → ℝ} (hx : x ∈ A) :
+    extDeriv (mkForm2_dim3 P Q R) x (fun j => Pi.single j 1) =
+      fderiv ℝ P x (Pi.single 0 1) + fderiv ℝ Q x (Pi.single 1 1) +
+      fderiv ℝ R x (Pi.single 2 1) := by
+  rw [extDeriv_dim3 hA (mkForm2_dim3_contDiffOn hP hQ hR) hx]
+  have h0 : (fun y => mkForm2_dim3 P Q R y ![Pi.single 1 1, Pi.single 2 1]) = P := by
+    funext y; simp [mkForm2_dim3_apply, Fin.ext_iff]
+  have h1 : (fun y => mkForm2_dim3 P Q R y ![Pi.single 0 1, Pi.single 2 1]) = -Q := by
+    funext y; simp [mkForm2_dim3_apply, Fin.ext_iff]
+  have h2 : (fun y => mkForm2_dim3 P Q R y ![Pi.single 0 1, Pi.single 1 1]) = R := by
+    funext y; simp [mkForm2_dim3_apply, Fin.ext_iff]
+  rw [h0, h1, h2, fderiv_neg]
+  simp
+
 end SingularStokes
+
 end

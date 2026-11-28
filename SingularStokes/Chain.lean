@@ -10,7 +10,8 @@ import Mathlib.Algebra.BigOperators.Finsupp.Basic
 /-!
 # Chain
 
-Singular chains, boundary operator `∂`, integration over chains, and `∂² = 0`.
+Singular chains, boundary operator `∂`, integration over chains (with full linearity API),
+and `∂² = 0`.
 -/
 
 noncomputable section
@@ -42,6 +43,71 @@ def boundary {k m : ℕ} {A : Set (Fin m → ℝ)} :
 def integrateChain {k m : ℕ} {A : Set (Fin m → ℝ)}
     (c : SingularChain k m A) (ω : DiffForm k m) : ℝ :=
   c.sum fun σ a => (a : ℝ) * integrateCube σ ω
+
+/-- Интеграл по нулевой цепи равен нулю. -/
+@[simp]
+theorem integrateChain_zero {k m : ℕ} {A : Set (Fin m → ℝ)} (ω : DiffForm k m) :
+    integrateChain (0 : SingularChain k m A) ω = 0 := by
+  simp [integrateChain]
+
+/-- Аддитивность интеграла по цепям. -/
+theorem integrateChain_add {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (c₁ c₂ : SingularChain k m A) (ω : DiffForm k m) :
+    integrateChain (c₁ + c₂) ω = integrateChain c₁ ω + integrateChain c₂ ω := by
+  unfold integrateChain
+  rw [Finsupp.sum_add_index']
+  · intro _; simp
+  · intro _ a b; push_cast; ring
+
+/-- Интеграл по цепи как гомоморфизм абелевых групп `C_k(A) →+ ℝ`. -/
+def integrateChainHom {k m : ℕ} {A : Set (Fin m → ℝ)} (ω : DiffForm k m) :
+    SingularChain k m A →+ ℝ where
+  toFun c := integrateChain c ω
+  map_zero' := integrateChain_zero ω
+  map_add' c₁ c₂ := integrateChain_add c₁ c₂ ω
+
+/-- Интеграл по элементарной цепи из одного куба с коэффициентом a. -/
+@[simp]
+theorem integrateChain_single {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (σ : SmoothSingularCube k m A) (a : ℤ) (ω : DiffForm k m) :
+    integrateChain (Finsupp.single σ a) ω = (a : ℝ) * integrateCube σ ω := by
+  simp [integrateChain, Finsupp.sum_single_index]
+
+/-- Интеграл по противоположной цепи. -/
+theorem integrateChain_neg {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (c : SingularChain k m A) (ω : DiffForm k m) :
+    integrateChain (-c) ω = -integrateChain c ω :=
+  (integrateChainHom ω).map_neg c
+
+/-- Интеграл по разности цепей. -/
+theorem integrateChain_sub {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (c₁ c₂ : SingularChain k m A) (ω : DiffForm k m) :
+    integrateChain (c₁ - c₂) ω = integrateChain c₁ ω - integrateChain c₂ ω :=
+  (integrateChainHom ω).map_sub c₁ c₂
+
+/-- Интеграл по целочисленному кратному цепи. -/
+theorem integrateChain_zsmul {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (a : ℤ) (c : SingularChain k m A) (ω : DiffForm k m) :
+    integrateChain (a • c) ω = (a : ℝ) * integrateChain c ω := by
+  simpa [integrateChainHom, zsmul_eq_mul] using (integrateChainHom ω).map_zsmul a c
+
+/-- Разложение интеграла по границе одного куба в явную сумму по граням. -/
+theorem integrateChain_boundaryCube {k m : ℕ} {A : Set (Fin m → ℝ)}
+    (σ : SmoothSingularCube (k + 1) m A) (ω : DiffForm k m) :
+    integrateChain (boundaryCube σ) ω =
+      ∑ i : Fin (k + 1), (-1 : ℝ) ^ (i : ℕ) *
+        (integrateCube (singularFace σ i true) ω -
+          integrateCube (singularFace σ i false) ω) := by
+  change integrateChainHom ω (boundaryCube σ) = _
+  unfold boundaryCube
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_zsmul, map_sub]
+  change ((-1 : ℤ) ^ (i : ℕ)) •
+    (integrateChain (Finsupp.single (singularFace σ i true) 1) ω -
+      integrateChain (Finsupp.single (singularFace σ i false) 1) ω) = _
+  rw [integrateChain_single, integrateChain_single, zsmul_eq_mul]
+  simp
 
 /-- Граница элементарной цепи из одного куба с коэффициентом a. -/
 theorem boundary_single {k m : ℕ} {A : Set (Fin m → ℝ)}

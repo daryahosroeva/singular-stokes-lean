@@ -39,16 +39,16 @@
   <a href="sect0001.html#a0000000003"><span class="toc_ref">1.1</span> <span class="toc_entry">Стандартный куб, вложения граней и индексация с нуля</span></a>
  </li>
 <li class="">
-  <a href="sect0001.html#a0000000011"><span class="toc_ref">1.2</span> <span class="toc_entry">Дифференциальные формы, внешний дифференциал и локальный обратный образ</span></a>
+  <a href="sect0001.html#a0000000011"><span class="toc_ref">1.2</span> <span class="toc_entry">Дифференциальные формы, базисное разложение и локальный обратный образ</span></a>
  </li>
 <li class="">
-  <a href="sect0001.html#a0000000015"><span class="toc_ref">1.3</span> <span class="toc_entry">Теорема Стокса на стандартном кубе через дивергенцию</span></a>
+  <a href="sect0001.html#a0000000017"><span class="toc_ref">1.3</span> <span class="toc_entry">Теорема Стокса на стандартном кубе через дивергенцию</span></a>
  </li>
 <li class="">
-  <a href="sect0001.html#a0000000022"><span class="toc_ref">1.4</span> <span class="toc_entry">Сингулярные кубы, цепи, тождество \(\partial ^2 = 0\) и теорема Стокса</span></a>
+  <a href="sect0001.html#a0000000024"><span class="toc_ref">1.4</span> <span class="toc_entry">Сингулярные кубы, цепи, тождество \(\partial ^2 = 0\) и теорема Стокса</span></a>
  </li>
 <li class="">
-  <a href="sect0001.html#a0000000034"><span class="toc_ref">1.5</span> <span class="toc_entry">Замена переменных и координатные формулы в \(\mathbb {R}^2\), \(\mathbb {R}^3\)</span></a>
+  <a href="sect0001.html#a0000000037"><span class="toc_ref">1.5</span> <span class="toc_entry">Замена переменных, обращение ориентации и формулы в \(\mathbb {R}^2\), \(\mathbb {R}^3\)</span></a>
  </li>
 
   </ul>
@@ -154,6 +154,8 @@
           
           <li><a href="sect0001.html#def:face_inclusion">Definition 1</a></li>
           
+          <li><a href="sect0001.html#def:face_inclusion">Definition 1</a></li>
+          
         </ul>
     
       </div>
@@ -197,7 +199,7 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p>Каждая координата \((\iota _{i,\varepsilon }(t))_r\) является либо константой \(\operatorname {val}(\varepsilon ) \in [0, 1]\), либо координатной проекцией \(t_j\), откуда немедленно следуют \(C^\infty \)-гладкость и включение \(\iota _{i,\varepsilon }(I^k) \subseteq I^{k+1}\). </p>
+  <p> Каждая координата \((\iota _{i,\varepsilon }(t))_r\) является либо константой \(\operatorname {val}(\varepsilon ) \in [0, 1]\), либо координатной проекцией \(t_j\), откуда немедленно следуют \(C^\infty \)-гладкость и включение \(\iota _{i,\varepsilon }(I^k) \subseteq I^{k+1}\). </p>
 
   </div>
 </div>
@@ -281,7 +283,7 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Отображение \(\iota _{i,\varepsilon }(t) = \iota _{i,\mathrm{false}}(t) + \operatorname {val}(\varepsilon )\,  e_i\) является суммой линейного отображения \(\iota _{i,\mathrm{false}}\) и константы, поэтому \(D\iota _{i,\varepsilon }(t) = \iota _{i,\mathrm{false}}\). Подстановка \(t = e_j\) в определение \(\iota _{i,\mathrm{false}}\) дает единицу ровно в координате \(r = \delta _i(j)\) и нули в остальных координатах. </p>
+  <p> Отображение \(\iota _{i,\varepsilon }(t) = L(t) + \iota _{i,\varepsilon }(0)\) является суммой непрерывного линейного оператора \(L\) (зануляющего \(i\)-ю координату и сдвигающего остальные) и константы, поэтому \(D\iota _{i,\varepsilon }(t) = L\). Подстановка \(t = e_j\) дает единицу ровно в координате \(r = \delta _i(j)\) и нули в остальных координатах. </p>
 
   </div>
 </div>
@@ -365,11 +367,11 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Пусть \(s \in \mathbb {R}^k\) и \(r \in \operatorname {Fin}(k + 2)\). Поскольку \(a {\lt} b + 1\), непосредственная проверка по определению \(\iota \) дает для обеих частей равенства одинаковое значение в \(r\)-й координате: \(s_r\) при \(r {\lt} a\), \(\operatorname {val}(\varepsilon )\) при \(r = a\), \(s_{r-1}\) при \(a {\lt} r {\lt} b + 1\), \(\operatorname {val}(\delta )\) при \(r = b + 1\) и \(s_{r-2}\) при \(r {\gt} b + 1\). </p>
+  <p> Пусть \(s \in \mathbb {R}^k\) и \(r \in \operatorname {Fin}(k + 2)\). Поскольку \(a {\lt} b + 1\), непосредственный разбор случаев по <span class="ttfamily">Fin.succAboveCases</span> дает для обеих частей равенства одинаковое значение в \(r\)-й координате: \(s_r\) при \(r {\lt} a\), \(\operatorname {val}(\varepsilon )\) при \(r = a\), \(s_{r-1}\) при \(a {\lt} r {\lt} b + 1\), \(\operatorname {val}(\delta )\) при \(r = b + 1\) и \(s_{r-2}\) при \(r {\gt} b + 1\). </p>
 
   </div>
 </div>
-<h1 id="a0000000011">1.2 Дифференциальные формы, внешний дифференциал и локальный обратный образ</h1>
+<h1 id="a0000000011">1.2 Дифференциальные формы, базисное разложение и локальный обратный образ</h1>
 <p>Обозначим через \(\Lambda ^k(\mathbb {R}^m) := \operatorname {Alt}^k_{\mathbb {R}}(\mathbb {R}^m, \mathbb {R})\) пространство непрерывных \(k\)-линейных кососимметрических функционалов на \(\mathbb {R}^m\) (<span class="ttfamily">ContinuousAlternatingMap</span>). Внешний дифференциал \(d\omega \) (<span class="ttfamily">extDeriv</span>) в Mathlib4 задается формулой альтернирования производной Фреше: </p>
 <div class="displaymath" id="a0000000012">
   \[  (d\omega )(x)(v_0, \dots , v_k) = \sum _{i=0}^{k} (-1)^i \big(D\omega (x) \cdot v_i\big)\big(v_{\delta _i(0)}, \dots , v_{\delta _i(k-1)}\big).  \]
@@ -380,7 +382,7 @@
     Definition
     </span>
     <span class="definition_thmlabel">5</span>
-    <span class="definition_thmtitle">Дифференциальная форма и обратный образ</span>
+    <span class="definition_thmtitle">Дифференциальная форма, базисные формы и обратный образ</span>
     <div class="thm_header_extras">
 
     
@@ -407,6 +409,10 @@
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.pullbackForm" class="lean_decl">SingularStokes.pullbackForm</a></li>
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.basisAlt" class="lean_decl">SingularStokes.basisAlt</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.evalAltCLM" class="lean_decl">SingularStokes.evalAltCLM</a></li>
+          
         </ul>
     
       </div>
@@ -420,16 +426,17 @@
 <div class="displaymath" id="a0000000013">
   \[  (f^*\omega )(x)(v_0, \dots , v_{k-1}) := \omega (f(x))\big(Df(x) \cdot v_0, \dots , Df(x) \cdot v_{k-1}\big).  \]
 </div>
+<p> Для мультииндекса \(q : \operatorname {Fin} k \to \operatorname {Fin} d\) базисная форма \(\mathrm{basisAlt}_q \in \Lambda ^k(\mathbb {R}^d)\) задается определителем \(\det (v_i(q_j))_{i,j}\), а \(\operatorname {ev}_u(\alpha ) := \alpha (u)\) (<span class="ttfamily">evalAltCLM</span>) — непрерывный линейный функционал вычисления на кортеже \(u\). </p>
 
   </div>
 </div>
-<div class="lemma_thmwrapper theorem-style-plain" id="lem:local_pullback_naturality">
+<div class="lemma_thmwrapper theorem-style-plain" id="lem:alt_basis">
   <div class="lemma_thmheading">
     <span class="lemma_thmcaption">
     Lemma
     </span>
     <span class="lemma_thmlabel">6</span>
-    <span class="lemma_thmtitle">Гладкость и локальная естественность обратного образа</span>
+    <span class="lemma_thmtitle">Разложение кососимметрической формы по стандартному базису</span>
     <div class="thm_header_extras">
 
     
@@ -437,7 +444,7 @@
         </div>
     <div class="thm_header_hidden_extras">
 
-    <a class="icon proof" href="sect0001.html#lem:local_pullback_naturality">#</a>
+    <a class="icon proof" href="sect0001.html#lem:alt_basis">#</a>
     
     <a class="icon proof" href="sect0001.html#a0000000014"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
@@ -477,6 +484,95 @@
         
         <ul class="uses">
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.basisAlt_apply" class="lean_decl">SingularStokes.basisAlt_apply</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.alternating_basis_expand" class="lean_decl">SingularStokes.alternating_basis_expand</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+        </div>
+  </div>
+  <div class="lemma_thmcontent">
+  <p>    Для любой формы \(\beta \in \Lambda ^k(\mathbb {R}^d)\) и кортежа векторов \(v_0, \dots , v_{k-1} \in \mathbb {R}^d\) справедливы разложение значения </p>
+<div class="displaymath" id="a0000000015">
+  \[  \beta (v) = \sum _{q : \operatorname {Fin} k \to \operatorname {Fin} d} \left(\prod _{r=0}^{k-1} v_r(q_r)\right) \beta (e_{q_0}, \dots , e_{q_{k-1}})  \]
+</div>
+<p> и тождество \(\beta = \frac{1}{k!} \sum _q \beta (e_{q_0}, \dots , e_{q_{k-1}})\, \mathrm{basisAlt}_q\). </p>
+
+  </div>
+</div>
+<div class="proof_wrapper" id="a0000000014">
+  <div class="proof_heading">
+    <span class="proof_caption">
+    Proof
+    </span>
+    <span class="expand-proof">▶</span>
+  </div>
+  <div class="proof_content">
+  <p> Первая формула следует из полилинейности \(\beta \) и разложения \(v_r = \sum _j v_r(j)\, e_j\). Вторая получается раскрытием определителя \(\mathrm{basisAlt}_q(v)\) по перестановкам \(\pi \in S_k\) и заменой индекса суммирования \(q' = q \circ \pi ^{-1}\) с учетом кососимметричности \(\beta \). </p>
+
+  </div>
+</div>
+<div class="lemma_thmwrapper theorem-style-plain" id="lem:local_pullback_naturality">
+  <div class="lemma_thmheading">
+    <span class="lemma_thmcaption">
+    Lemma
+    </span>
+    <span class="lemma_thmlabel">7</span>
+    <span class="lemma_thmtitle">Гладкость и локальная естественность обратного образа</span>
+    <div class="thm_header_extras">
+
+    
+    ✓
+        </div>
+    <div class="thm_header_hidden_extras">
+
+    <a class="icon proof" href="sect0001.html#lem:local_pullback_naturality">#</a>
+    
+    <a class="icon proof" href="sect0001.html#a0000000016"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+</a>
+    
+    
+    <button class="modal"><svg  class="icon icon-mindmap "><use xlink:href="symbol-defs.svg#icon-mindmap"></use></svg>
+</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Uses</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          
+          <li><a href="sect0001.html#lem:alt_basis">Lemma 6</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+    
+    <button class="modal lean">L∃∀N</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Lean declarations</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.pullbackForm_contDiffOn" class="lean_decl">SingularStokes.pullbackForm_contDiffOn</a></li>
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.extDeriv_pullbackForm" class="lean_decl">SingularStokes.extDeriv_pullbackForm</a></li>
@@ -490,17 +586,17 @@
         </div>
   </div>
   <div class="lemma_thmcontent">
-  <p>    Пусть \(U \subseteq \mathbb {R}^d\) и \(A \subseteq \mathbb {R}^m\) — открытые множества, \(f \in C^\infty (U, \mathbb {R}^m)\) с условием \(f(U) \subseteq A\), и \(\omega \in C^\infty (A, \Lambda ^k(\mathbb {R}^m))\). Тогда: </p>
+  <p>    Пусть \(U \subseteq \mathbb {R}^d\) открыто, \(A \subseteq \mathbb {R}^m\), \(f \in C^\infty (U, \mathbb {R}^m)\) с условием \(f(U) \subseteq A\), и \(\omega \in C^\infty (A, \Lambda ^k(\mathbb {R}^m))\). Тогда: </p>
 <ol class="enumerate">
-  <li><p>\(f^*\omega \in C^\infty (U, \Lambda ^k(\mathbb {R}^d))\); </p>
+  <li><p>\(f^*\omega \in C^\infty (U, \Lambda ^k(\mathbb {R}^d))\) (без требования открытости \(A\)); </p>
 </li>
-  <li><p>для всех \(x \in U\) справедливо тождество естественности \(d(f^*\omega )(x) = (f^*(d\omega ))(x)\). </p>
+  <li><p>если \(A\) открыто, то для всех \(x \in U\) справедливо тождество естественности \(d(f^*\omega )(x) = (f^*(d\omega ))(x)\). </p>
 </li>
 </ol>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000014">
+<div class="proof_wrapper" id="a0000000016">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -508,18 +604,18 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> 1. Так как \(U\) и \(A\) открыты, на \(U\) бесконечно дифференцируемы композиция \(x \mapsto \omega (f(x))\) и отображение производной \(x \mapsto Df(x)\). Поскольку подстановка непрерывного линейного оператора в кососимметрическую форму полилинейна и непрерывна, \(f^*\omega \in C^\infty (U, \Lambda ^k(\mathbb {R}^d))\). </p>
+  <p> 1. Поскольку \(U\) открыто, отображение \(x \mapsto Df(x)\) и композиция \(x \mapsto \omega (f(x))\) принадлежат классу \(C^\infty \) на \(U\). По Лемме&#160;<a href="sect0001.html#lem:alt_basis">6</a> каждый базисный коэффициент \((f^*\omega )(x)(e_{q_0}, \dots , e_{q_{k-1}})\) является конечной суммой произведений гладких функций, откуда \(f^*\omega \in C^\infty (U, \Lambda ^k(\mathbb {R}^d))\). </p>
 <p>2. Для любой точки \(x \in U\) из открытости \(U\) и \(A\) и условия \(f(x) \in A\) вытекают точечная гладкость \(f\) в \(x\) (<span class="ttfamily">ContDiffAt</span>) и дифференцируемость \(\omega \) в \(f(x)\) (<span class="ttfamily">DifferentiableAt</span>). Применение локальной теоремы естественности <span class="ttfamily">extDeriv_pullback</span> из Mathlib4 в точке \(x\) немедленно дает \(d(f^*\omega )(x) = (f^*(d\omega ))(x)\). </p>
 
   </div>
 </div>
-<h1 id="a0000000015">1.3 Теорема Стокса на стандартном кубе через дивергенцию</h1>
+<h1 id="a0000000017">1.3 Теорема Стокса на стандартном кубе через дивергенцию</h1>
 <div class="definition_thmwrapper theorem-style-definition" id="def:div_field">
   <div class="definition_thmheading">
     <span class="definition_thmcaption">
     Definition
     </span>
-    <span class="definition_thmlabel">7</span>
+    <span class="definition_thmlabel">8</span>
     <span class="definition_thmtitle">Векторное поле дивергенции</span>
     <div class="thm_header_extras">
 
@@ -575,7 +671,7 @@
   </div>
   <div class="definition_thmcontent">
   <p>    Для дифференциальной \(k\)-формы \(\eta : \mathbb {R}^{k+1} \to \Lambda ^k(\mathbb {R}^{k+1})\) определим векторное поле \(F = (F_0, \dots , F_k) : \mathbb {R}^{k+1} \to \mathbb {R}^{k+1}\) формулой </p>
-<div class="displaymath" id="a0000000016">
+<div class="displaymath" id="a0000000018">
   \[  F_i(x) := (-1)^i\,  \eta (x)\big(e_{\delta _i(0)}, \dots , e_{\delta _i(k-1)}\big), \qquad i \in \operatorname {Fin}(k + 1).  \]
 </div>
 
@@ -586,7 +682,7 @@
     <span class="lemma_thmcaption">
     Lemma
     </span>
-    <span class="lemma_thmlabel">8</span>
+    <span class="lemma_thmlabel">9</span>
     <span class="lemma_thmtitle">Представление внешнего дифференциала как дивергенции</span>
     <div class="thm_header_extras">
 
@@ -597,7 +693,7 @@
 
     <a class="icon proof" href="sect0001.html#lem:ext_deriv_as_div">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000017"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000019"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -613,9 +709,11 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:div_field">Definition 7</a></li>
+          <li><a href="sect0001.html#def:div_field">Definition 8</a></li>
           
-          <li><a href="sect0001.html#def:div_field">Definition 7</a></li>
+          <li><a href="sect0001.html#def:div_field">Definition 8</a></li>
+          
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
         </ul>
     
@@ -647,13 +745,13 @@
   </div>
   <div class="lemma_thmcontent">
   <p>    Пусть \(U \subseteq \mathbb {R}^{k+1}\) открыто и \(\eta \in C^\infty (U, \Lambda ^k(\mathbb {R}^{k+1}))\). Тогда для всех \(x \in U\) выполняется </p>
-<div class="displaymath" id="a0000000018">
+<div class="displaymath" id="a0000000020">
   \[  (d\eta )(x)(e_0, \dots , e_k) = \sum _{i=0}^{k} \frac{\partial F_i}{\partial x_i}(x) = \operatorname {div} F(x).  \]
 </div>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000017">
+<div class="proof_wrapper" id="a0000000019">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -661,9 +759,9 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Для каждого \(i \in \operatorname {Fin}(k + 1)\) отображение \(\operatorname {ev}_i : \Lambda ^k(\mathbb {R}^{k+1}) \to \mathbb {R}\), \(\alpha \mapsto (-1)^i\, \alpha (e_{\delta _i(0)}, \dots , e_{\delta _i(k-1)})\), является непрерывным линейным функционалом. Поэтому \(F_i = \operatorname {ev}_i \circ \eta \) дифференцируемо на \(U\) и </p>
-<div class="displaymath" id="a0000000019">
-  \[  \frac{\partial F_i}{\partial x_i}(x) = DF_i(x) \cdot e_i = \operatorname {ev}_i(D\eta (x) \cdot e_i) = (-1)^i (D\eta (x) \cdot e_i)\big(e_{\delta _i(0)}, \dots , e_{\delta _i(k-1)}\big).  \]
+  <p> Для каждого \(i \in \operatorname {Fin}(k + 1)\) отображение \(L_i := (-1)^i \operatorname {ev}_{(e_{\delta _i(0)}, \dots , e_{\delta _i(k-1)})}\) является непрерывным линейным функционалом на \(\Lambda ^k(\mathbb {R}^{k+1})\). Поэтому \(F_i = L_i \circ \eta \) дифференцируемо на \(U\) и </p>
+<div class="displaymath" id="a0000000021">
+  \[  \frac{\partial F_i}{\partial x_i}(x) = DF_i(x) \cdot e_i = L_i(D\eta (x) \cdot e_i) = (-1)^i (D\eta (x) \cdot e_i)\big(e_{\delta _i(0)}, \dots , e_{\delta _i(k-1)}\big).  \]
 </div>
 <p> Суммирование по \(i \in \operatorname {Fin}(k + 1)\) совпадает с определением \((d\eta )(x)(e_0, \dots , e_k)\). </p>
 
@@ -674,7 +772,7 @@
     <span class="theorem_thmcaption">
     Theorem
     </span>
-    <span class="theorem_thmlabel">9</span>
+    <span class="theorem_thmlabel">10</span>
     <span class="theorem_thmtitle">Теорема Стокса на стандартном кубе \(I^{k+1}\)</span>
     <div class="thm_header_extras">
 
@@ -685,7 +783,7 @@
 
     <a class="icon proof" href="sect0001.html#thm:stokes_std_cube">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000020"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000022"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -705,7 +803,9 @@
           
           <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
-          <li><a href="sect0001.html#lem:ext_deriv_as_div">Lemma 8</a></li>
+          <li><a href="sect0001.html#lem:ext_deriv_as_div">Lemma 9</a></li>
+          
+          <li><a href="sect0001.html#lem:face_basic">Lemma 2</a></li>
           
         </ul>
     
@@ -737,13 +837,13 @@
   </div>
   <div class="theorem_thmcontent">
   <p>    Пусть \(U \subseteq \mathbb {R}^{k+1}\) — открытая окрестность единичного куба \(I^{k+1}\) и \(\eta \in C^\infty (U, \Lambda ^k(\mathbb {R}^{k+1}))\). Тогда </p>
-<div class="displaymath" id="a0000000021">
+<div class="displaymath" id="a0000000023">
   \[  \int _{I^{k+1}} (d\eta )(x)(e_0, \dots , e_k)\, dx = \sum _{i=0}^{k} (-1)^i \int _{I^k} \Big(\eta (\iota _{i,\mathrm{true}}(t)) - \eta (\iota _{i,\mathrm{false}}(t))\Big)\big(e_{\delta _i(0)}, \dots , e_{\delta _i(k-1)}\big)\, dt.  \]
 </div>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000020">
+<div class="proof_wrapper" id="a0000000022">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -751,18 +851,18 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Векторное поле \(F\) из Определения&#160;<a href="sect0001.html#def:div_field">7</a> непрерывно дифференцируемо на открытой окрестности \(U\) компактного куба \(I^{k+1}\), поэтому его дивергенция непрерывна (и интегрируема) на \(I^{k+1}\). Применение теоремы о дивергенции на параллелепипеде из Mathlib4 (<span class="ttfamily">integral_divergence_of_hasFDerivAt_off_countable’</span>) к полю \(F\) с учетом Леммы&#160;<a href="sect0001.html#lem:ext_deriv_as_div">8</a> дает требуемое равенство. </p>
+  <p> Векторное поле \(F\) из Определения&#160;<a href="sect0001.html#def:div_field">8</a> бесконечно дифференцируемо на открытой окрестности \(U\) компактного куба \(I^{k+1}\), поэтому его дивергенция непрерывна (и интегрируема) на \(I^{k+1}\). Применение теоремы о дивергенции на параллелепипеде из Mathlib4 к полю \(F\) с учетом Лемм&#160;<a href="sect0001.html#lem:ext_deriv_as_div">9</a> и&#160;<a href="sect0001.html#lem:face_basic">2</a> дает требуемое равенство. </p>
 
   </div>
 </div>
-<h1 id="a0000000022">1.4 Сингулярные кубы, цепи, тождество \(\partial ^2 = 0\) и теорема Стокса</h1>
+<h1 id="a0000000024">1.4 Сингулярные кубы, цепи, тождество \(\partial ^2 = 0\) и теорема Стокса</h1>
 <div class="definition_thmwrapper theorem-style-definition" id="def:singular_cube">
   <div class="definition_thmheading">
     <span class="definition_thmcaption">
     Definition
     </span>
-    <span class="definition_thmlabel">10</span>
-    <span class="definition_thmtitle">Дифференцируемый сингулярный куб, грани и интеграл</span>
+    <span class="definition_thmlabel">11</span>
+    <span class="definition_thmtitle">Открытый куб, дифференцируемый сингулярный куб, грани и интеграл</span>
     <div class="thm_header_extras">
 
     
@@ -809,6 +909,8 @@
         
         <ul class="uses">
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.openUnitCube" class="lean_decl">SingularStokes.openUnitCube</a></li>
+          
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.SmoothSingularCube" class="lean_decl">SingularStokes.SmoothSingularCube</a></li>
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.singularFace" class="lean_decl">SingularStokes.singularFace</a></li>
@@ -824,21 +926,21 @@
         </div>
   </div>
   <div class="definition_thmcontent">
-  <p>    Пусть \(A \subseteq \mathbb {R}^m\) — открытое множество. <em>Дифференцируемым сингулярным \(n\)-мерным кубом</em> в \(A\) называется отображение \(\sigma : \mathbb {R}^n \to \mathbb {R}^m\), для которого существует открытая окрестность \(U \supseteq I^n\) с условиями \(\sigma \in C^\infty (U, \mathbb {R}^m)\) и \(\sigma (U) \subseteq A\). Множество таких кубов обозначим через \(\mathcal{Q}_n(A)\). </p>
+  <p>    Обозначим через \(\mathring {I}^n := (0, 1)^n\) открытый единичный куб. Для \(A \subseteq \mathbb {R}^m\) <em>дифференцируемым сингулярным \(n\)-мерным кубом</em> в \(A\) называется отображение \(\sigma : \mathbb {R}^n \to \mathbb {R}^m\), для которого существует открытая окрестность \(U \supseteq I^n\) с условиями \(\sigma \in C^\infty (U, \mathbb {R}^m)\) и \(\sigma (U) \subseteq A\). Множество таких кубов обозначим через \(\mathcal{Q}_n(A)\). </p>
 <p>Для \(\sigma \in \mathcal{Q}_{k+1}(A)\), \(i \in \operatorname {Fin}(k + 1)\) и \(\varepsilon \in \{ \mathrm{false}, \mathrm{true}\} \) определим \((i, \varepsilon )\)-грань \(\sigma _{(i,\varepsilon )} := \sigma \circ \iota _{i,\varepsilon } \in \mathcal{Q}_k(A)\) (ее открытой окрестностью служит \(\iota _{i,\varepsilon }^{-1}(U)\) по Лемме&#160;<a href="sect0001.html#lem:face_basic">2</a>). <em>Интегралом</em> \(n\)-формы \(\omega \) по кубу \(\sigma \in \mathcal{Q}_n(A)\) называется </p>
-<div class="displaymath" id="a0000000023">
+<div class="displaymath" id="a0000000025">
   \[  \int _{\sigma } \omega := \int _{I^n} (\sigma ^*\omega )(x)(e_0, \dots , e_{n-1})\, dx.  \]
 </div>
 
   </div>
 </div>
-<div class="lemma_thmwrapper theorem-style-plain" id="lem:face_matching">
+<div class="lemma_thmwrapper theorem-style-plain" id="lem:open_cube_ae">
   <div class="lemma_thmheading">
     <span class="lemma_thmcaption">
     Lemma
     </span>
-    <span class="lemma_thmlabel">11</span>
-    <span class="lemma_thmtitle">Согласование граней</span>
+    <span class="lemma_thmlabel">12</span>
+    <span class="lemma_thmtitle">Нулевая мера границы единичного куба</span>
     <div class="thm_header_extras">
 
     
@@ -846,9 +948,9 @@
         </div>
     <div class="thm_header_hidden_extras">
 
-    <a class="icon proof" href="sect0001.html#lem:face_matching">#</a>
+    <a class="icon proof" href="sect0001.html#lem:open_cube_ae">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000024"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000026"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -864,11 +966,177 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:singular_cube">Definition 10</a></li>
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
+          
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+    
+    <button class="modal lean">L∃∀N</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Lean declarations</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.openUnitCube_subset_unitCube" class="lean_decl">SingularStokes.openUnitCube_subset_unitCube</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.openUnitCube_ae_eq_unitCube" class="lean_decl">SingularStokes.openUnitCube_ae_eq_unitCube</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+        </div>
+  </div>
+  <div class="lemma_thmcontent">
+  <p>    Открытый куб \((0, 1)^n\) содержится в \(I^n\) и совпадает с ним почти всюду относительно меры Лебега: \(\mu (I^n \setminus (0, 1)^n) = 0\). </p>
+
+  </div>
+</div>
+<div class="proof_wrapper" id="a0000000026">
+  <div class="proof_heading">
+    <span class="proof_caption">
+    Proof
+    </span>
+    <span class="expand-proof">▶</span>
+  </div>
+  <div class="proof_content">
+  <p> Разность \(I^n \setminus (0, 1)^n\) покрывается конечным объединением \(n\) декартовых произведений, в одном из сомножителей которых стоит конечное множество \(\{ 0, 1\} \) нулевой меры Лебега. </p>
+
+  </div>
+</div>
+<div class="lemma_thmwrapper theorem-style-plain" id="lem:cube_congr">
+  <div class="lemma_thmheading">
+    <span class="lemma_thmcaption">
+    Lemma
+    </span>
+    <span class="lemma_thmlabel">13</span>
+    <span class="lemma_thmtitle">Локальное совпадение интегралов по кубам</span>
+    <div class="thm_header_extras">
+
+    
+    ✓
+        </div>
+    <div class="thm_header_hidden_extras">
+
+    <a class="icon proof" href="sect0001.html#lem:cube_congr">#</a>
+    
+    <a class="icon proof" href="sect0001.html#a0000000027"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+</a>
+    
+    
+    <button class="modal"><svg  class="icon icon-mindmap "><use xlink:href="symbol-defs.svg#icon-mindmap"></use></svg>
+</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Uses</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
+          
+          <li><a href="sect0001.html#lem:open_cube_ae">Lemma 12</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+    
+    <button class="modal lean">L∃∀N</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Lean declarations</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateCube_congr" class="lean_decl">SingularStokes.integrateCube_congr</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+        </div>
+  </div>
+  <div class="lemma_thmcontent">
+  <p>    Если два куба \(\sigma _1, \sigma _2 \in \mathcal{Q}_k(A)\) совпадают на некотором открытом множестве \(V \supseteq (0, 1)^k\), то для любой \(k\)-формы \(\omega \) выполняется \(\int _{\sigma _1} \omega = \int _{\sigma _2} \omega \). </p>
+
+  </div>
+</div>
+<div class="proof_wrapper" id="a0000000027">
+  <div class="proof_heading">
+    <span class="proof_caption">
+    Proof
+    </span>
+    <span class="expand-proof">▶</span>
+  </div>
+  <div class="proof_content">
+  <p> По Лемме&#160;<a href="sect0001.html#lem:open_cube_ae">12</a> интегрирование по \(I^k\) сводится к \((0, 1)^k\). В каждой точке \(x \in (0, 1)^k \subseteq V\) значения и производные Фреше отображений \(\sigma _1\) и \(\sigma _2\) совпадают в силу открытости \(V\). </p>
+
+  </div>
+</div>
+<div class="lemma_thmwrapper theorem-style-plain" id="lem:face_matching">
+  <div class="lemma_thmheading">
+    <span class="lemma_thmcaption">
+    Lemma
+    </span>
+    <span class="lemma_thmlabel">14</span>
+    <span class="lemma_thmtitle">Согласование граней</span>
+    <div class="thm_header_extras">
+
+    
+    ✓
+        </div>
+    <div class="thm_header_hidden_extras">
+
+    <a class="icon proof" href="sect0001.html#lem:face_matching">#</a>
+    
+    <a class="icon proof" href="sect0001.html#a0000000028"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+</a>
+    
+    
+    <button class="modal"><svg  class="icon icon-mindmap "><use xlink:href="symbol-defs.svg#icon-mindmap"></use></svg>
+</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Uses</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
           
           <li><a href="sect0001.html#lem:fderiv_face">Lemma 3</a></li>
           
-          <li><a href="sect0001.html#def:singular_cube">Definition 10</a></li>
+          <li><a href="sect0001.html#lem:face_basic">Lemma 2</a></li>
+          
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
           
         </ul>
     
@@ -900,13 +1168,13 @@
   </div>
   <div class="lemma_thmcontent">
   <p>    Пусть \(\sigma \in \mathcal{Q}_{k+1}(A)\) и \(\omega : \mathbb {R}^m \to \Lambda ^k(\mathbb {R}^m)\). Тогда для любых \(i \in \operatorname {Fin}(k + 1)\), \(\varepsilon \in \{ \mathrm{false}, \mathrm{true}\} \) и \(t \in I^k\) выполняется </p>
-<div class="displaymath" id="a0000000025">
+<div class="displaymath" id="a0000000029">
   \[  (\sigma ^*\omega )(\iota _{i,\varepsilon }(t))\big(e_{\delta _i(0)}, \dots , e_{\delta _i(k-1)}\big) = \big((\sigma _{(i,\varepsilon )})^*\omega \big)(t)(e_0, \dots , e_{k-1}).  \]
 </div>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000024">
+<div class="proof_wrapper" id="a0000000028">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -914,8 +1182,8 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Точка \(\iota _{i,\varepsilon }(t) \in I^{k+1}\) лежит в открытой окрестности гладкости \(U\) куба \(\sigma \). По правилу дифференцирования сложной функции и Лемме&#160;<a href="sect0001.html#lem:fderiv_face">3</a> для каждого \(j \in \operatorname {Fin} k\) имеем: </p>
-<div class="displaymath" id="a0000000026">
+  <p> По Лемме&#160;<a href="sect0001.html#lem:face_basic">2</a> точка \(\iota _{i,\varepsilon }(t) \in I^{k+1}\) лежит в открытой окрестности гладкости \(U\) куба \(\sigma \). По правилу дифференцирования сложной функции и Лемме&#160;<a href="sect0001.html#lem:fderiv_face">3</a> для каждого \(j \in \operatorname {Fin} k\) имеем: </p>
+<div class="displaymath" id="a0000000030">
   \[  D\sigma _{(i,\varepsilon )}(t) \cdot e_j = D(\sigma \circ \iota _{i,\varepsilon })(t) \cdot e_j = D\sigma (\iota _{i,\varepsilon }(t)) \cdot \big(D\iota _{i,\varepsilon }(t) \cdot e_j\big) = D\sigma (\iota _{i,\varepsilon }(t)) \cdot e_{\delta _i(j)}.  \]
 </div>
 <p> Подстановка в определение обратного образа дает искомое равенство. </p>
@@ -927,7 +1195,7 @@
     <span class="definition_thmcaption">
     Definition
     </span>
-    <span class="definition_thmlabel">12</span>
+    <span class="definition_thmlabel">15</span>
     <span class="definition_thmtitle">Сингулярная цепь, оператор границы и интеграл по цепи</span>
     <div class="thm_header_extras">
 
@@ -951,7 +1219,7 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:singular_cube">Definition 10</a></li>
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
           
         </ul>
     
@@ -979,6 +1247,10 @@
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChain" class="lean_decl">SingularStokes.integrateChain</a></li>
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChainHom" class="lean_decl">SingularStokes.integrateChainHom</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChain_boundaryCube" class="lean_decl">SingularStokes.integrateChain_boundaryCube</a></li>
+          
         </ul>
     
       </div>
@@ -989,10 +1261,10 @@
   </div>
   <div class="definition_thmcontent">
   <p>    <em>Сингулярной \(n\)-мерной цепью</em> в \(A\) называется элемент свободной абелевой группы \(C_n(A) := (\mathcal{Q}_n(A) \to _0 \mathbb {Z})\). <em>Границей</em> куба \(\sigma \in \mathcal{Q}_{k+1}(A)\) называется цепь </p>
-<div class="displaymath" id="a0000000027">
+<div class="displaymath" id="a0000000031">
   \[  \partial \sigma := \sum _{i=0}^{k} (-1)^i \big(\sigma _{(i,\mathrm{true})} - \sigma _{(i,\mathrm{false})}\big) \in C_k(A).  \]
 </div>
-<p> Оператор границы \(\partial : C_{k+1}(A) \to C_k(A)\) и интеграл \(\int _c \omega := \sum _r a_r \int _{\sigma _r} \omega \) определяются продолжением на \(C_n(A)\) по \(\mathbb {Z}\)-линейности. </p>
+<p> Оператор границы \(\partial : C_{k+1}(A) \to C_k(A)\) и интеграл \(\int _c \omega := \sum _r a_r \int _{\sigma _r} \omega \) определяются продолжением на \(C_n(A)\) как гомоморфизмы абелевых групп; в частности, \(\int _{\partial \sigma } \omega = \sum _i (-1)^i \big(\int _{\sigma _{(i,\mathrm{true})}} \omega - \int _{\sigma _{(i,\mathrm{false})}} \omega \big)\). </p>
 
   </div>
 </div>
@@ -1001,7 +1273,7 @@
     <span class="theorem_thmcaption">
     Theorem
     </span>
-    <span class="theorem_thmlabel">13</span>
+    <span class="theorem_thmlabel">16</span>
     <span class="theorem_thmtitle">Тождество границы от границы</span>
     <div class="thm_header_extras">
 
@@ -1012,7 +1284,7 @@
 
     <a class="icon proof" href="sect0001.html#thm:boundary_sq">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000028"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000032"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -1028,11 +1300,11 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:singular_chain">Definition 12</a></li>
+          <li><a href="sect0001.html#def:singular_chain">Definition 15</a></li>
           
           <li><a href="sect0001.html#lem:cubical_identity">Lemma 4</a></li>
           
-          <li><a href="sect0001.html#def:singular_chain">Definition 12</a></li>
+          <li><a href="sect0001.html#def:singular_chain">Definition 15</a></li>
           
         </ul>
     
@@ -1052,6 +1324,8 @@
         
         <ul class="uses">
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.boundary_boundaryCube" class="lean_decl">SingularStokes.boundary_boundaryCube</a></li>
+          
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.boundary_boundary" class="lean_decl">SingularStokes.boundary_boundary</a></li>
           
         </ul>
@@ -1067,7 +1341,7 @@
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000028">
+<div class="proof_wrapper" id="a0000000032">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -1075,7 +1349,7 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> По \(\mathbb {Z}\)-линейности достаточно проверить равенство для одного куба \(\sigma \in \mathcal{Q}_{k+2}(A)\). Повторное раскрытие \(\partial \sigma \) дает двойную сумму по \((i, j) \in \operatorname {Fin}(k + 2) \times \operatorname {Fin}(k + 1)\) и \((\delta , \varepsilon ) \in \{ \mathrm{false}, \mathrm{true}\} ^2\). Разбивая сумму на пары \(j {\lt} i\) (положив \(a = j\), \(b = i - 1\), \(a \le b\)) и пары \(i \le j\) (положив \(a = i\), \(b = j\) и переименовав \((\delta , \varepsilon ) \leftrightarrow (\varepsilon , \delta )\)), получаем в силу Леммы&#160;<a href="sect0001.html#lem:cubical_identity">4</a> попарно совпадающие грани \((\sigma _{(b+1,\delta )})_{(a,\varepsilon )} = (\sigma _{(a,\varepsilon )})_{(b,\delta )}\) с противоположными знаками, которые взаимно уничтожаются. </p>
+  <p> Индукцией по конечной поддержке (<span class="ttfamily">Finsupp.induction_linear</span>) достаточно проверить равенство для одного куба \(\sigma \in \mathcal{Q}_{k+2}(A)\). Повторное раскрытие \(\partial \sigma \) дает двойную сумму по \((i, j) \in \operatorname {Fin}(k + 2) \times \operatorname {Fin}(k + 1)\). Биекция \((i, j) \mapsto (j + 1, i)\) между парами \(i \le j\) и \(j {\lt} i\) в силу Леммы&#160;<a href="sect0001.html#lem:cubical_identity">4</a> попарно сокращает все слагаемые. </p>
 
   </div>
 </div>
@@ -1084,7 +1358,7 @@
     <span class="theorem_thmcaption">
     Theorem
     </span>
-    <span class="theorem_thmlabel">14</span>
+    <span class="theorem_thmlabel">17</span>
     <span class="theorem_thmtitle">Теорема Стокса для сингулярного куба</span>
     <div class="thm_header_extras">
 
@@ -1095,7 +1369,7 @@
 
     <a class="icon proof" href="sect0001.html#thm:stokes_cube">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000029"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000033"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -1111,15 +1385,17 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:singular_cube">Definition 10</a></li>
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
           
-          <li><a href="sect0001.html#def:singular_chain">Definition 12</a></li>
+          <li><a href="sect0001.html#def:singular_chain">Definition 15</a></li>
           
-          <li><a href="sect0001.html#lem:local_pullback_naturality">Lemma 6</a></li>
+          <li><a href="sect0001.html#lem:local_pullback_naturality">Lemma 7</a></li>
           
-          <li><a href="sect0001.html#thm:stokes_std_cube">Theorem 9</a></li>
+          <li><a href="sect0001.html#thm:stokes_std_cube">Theorem 10</a></li>
           
-          <li><a href="sect0001.html#lem:face_matching">Lemma 11</a></li>
+          <li><a href="sect0001.html#lem:face_matching">Lemma 14</a></li>
+          
+          <li><a href="sect0001.html#lem:face_basic">Lemma 2</a></li>
           
         </ul>
     
@@ -1141,6 +1417,8 @@
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.stokes_cube" class="lean_decl">SingularStokes.stokes_cube</a></li>
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.stokes_cube_sum" class="lean_decl">SingularStokes.stokes_cube_sum</a></li>
+          
         </ul>
     
       </div>
@@ -1151,13 +1429,13 @@
   </div>
   <div class="theorem_thmcontent">
   <p>    Пусть \(A \subseteq \mathbb {R}^m\) открыто, \(\omega \in C^\infty (A, \Lambda ^k(\mathbb {R}^m))\) и \(\sigma \in \mathcal{Q}_{k+1}(A)\). Тогда </p>
-<div class="displaymath" id="a0000000030">
-  \[  \int _{\sigma } d\omega = \int _{\partial \sigma } \omega .  \]
+<div class="displaymath" id="a0000000034">
+  \[  \int _{\sigma } d\omega = \int _{\partial \sigma } \omega = \sum _{i=0}^{k} (-1)^i \left( \int _{\sigma _{(i,\mathrm{true})}} \omega - \int _{\sigma _{(i,\mathrm{false})}} \omega \right).  \]
 </div>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000029">
+<div class="proof_wrapper" id="a0000000033">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -1165,10 +1443,7 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Пусть \(U \supseteq I^{k+1}\) — открытая окрестность гладкости для \(\sigma \) с \(\sigma (U) \subseteq A\). По Лемме&#160;<a href="sect0001.html#lem:local_pullback_naturality">6</a> форма \(\eta := \sigma ^*\omega \) принадлежит \(C^\infty (U, \Lambda ^k(\mathbb {R}^{k+1}))\) и на \(U\) выполнено \(\sigma ^*(d\omega ) = d\eta \). Применяя Теорему&#160;<a href="sect0001.html#thm:stokes_std_cube">9</a> к \(\eta \) и затем Лемму&#160;<a href="sect0001.html#lem:face_matching">11</a> на каждой грани, получаем: </p>
-<div class="displaymath" id="a0000000031">
-  \begin{align*}  \int _{\sigma } d\omega & = \int _{I^{k+1}} (d\eta )(x)(e_0, \dots , e_k)\, dx \\ & = \sum _{i=0}^{k} (-1)^i \int _{I^k} \Big(\eta (\iota _{i,\mathrm{true}}(t)) - \eta (\iota _{i,\mathrm{false}}(t))\Big)\big(e_{\delta _i(0)}, \dots , e_{\delta _i(k-1)}\big)\, dt \\ & = \sum _{i=0}^{k} (-1)^i \left( \int _{\sigma _{(i,\mathrm{true})}} \omega - \int _{\sigma _{(i,\mathrm{false})}} \omega \right) = \int _{\partial \sigma } \omega . \end{align*}
-</div>
+  <p> Пусть \(U \supseteq I^{k+1}\) — открытая окрестность гладкости для \(\sigma \) с \(\sigma (U) \subseteq A\). По Лемме&#160;<a href="sect0001.html#lem:local_pullback_naturality">7</a> форма \(\eta := \sigma ^*\omega \) принадлежит \(C^\infty (U, \Lambda ^k(\mathbb {R}^{k+1}))\) и на \(U\) выполнено \(\sigma ^*(d\omega ) = d\eta \). Применяя Теорему&#160;<a href="sect0001.html#thm:stokes_std_cube">10</a> к \(\eta \), Леммы&#160;<a href="sect0001.html#lem:face_basic">2</a> и&#160;<a href="sect0001.html#lem:face_matching">14</a> на каждой грани и формулу разложения \(\int _{\partial \sigma } \omega \), получаем искомое равенство. </p>
 
   </div>
 </div>
@@ -1177,7 +1452,7 @@
     <span class="theorem_thmcaption">
     Theorem
     </span>
-    <span class="theorem_thmlabel">15</span>
+    <span class="theorem_thmlabel">18</span>
     <span class="theorem_thmtitle">Теорема Стокса для сингулярных цепей</span>
     <div class="thm_header_extras">
 
@@ -1188,7 +1463,7 @@
 
     <a class="icon proof" href="sect0001.html#thm:stokes_chains">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000032"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000035"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -1204,11 +1479,11 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:singular_chain">Definition 12</a></li>
+          <li><a href="sect0001.html#def:singular_chain">Definition 15</a></li>
           
-          <li><a href="sect0001.html#thm:stokes_cube">Theorem 14</a></li>
+          <li><a href="sect0001.html#thm:stokes_cube">Theorem 17</a></li>
           
-          <li><a href="sect0001.html#def:singular_chain">Definition 12</a></li>
+          <li><a href="sect0001.html#def:singular_chain">Definition 15</a></li>
           
         </ul>
     
@@ -1240,13 +1515,13 @@
   </div>
   <div class="theorem_thmcontent">
   <p>    Пусть \(A \subseteq \mathbb {R}^m\) открыто, \(\omega \in C^\infty (A, \Lambda ^k(\mathbb {R}^m))\) и \(c \in C_{k+1}(A)\). Тогда </p>
-<div class="displaymath" id="a0000000033">
+<div class="displaymath" id="a0000000036">
   \[  \int _{c} d\omega = \int _{\partial c} \omega .  \]
 </div>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000032">
+<div class="proof_wrapper" id="a0000000035">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -1254,17 +1529,17 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Немедленно следует из Теоремы&#160;<a href="sect0001.html#thm:stokes_cube">14</a> индукцией по конечной поддержке цепи \(c\) (<span class="ttfamily">Finsupp.induction</span>) и \(\mathbb {Z}\)-линейности оператора \(\partial \) и интеграла по цепям. </p>
+  <p> Немедленно следует из Теоремы&#160;<a href="sect0001.html#thm:stokes_cube">17</a> индукцией по конечной поддержке цепи \(c\) (<span class="ttfamily">Finsupp.induction_linear</span>) и \(\mathbb {Z}\)-линейности оператора \(\partial \) и интеграла по цепям. </p>
 
   </div>
 </div>
-<h1 id="a0000000034">1.5 Замена переменных и координатные формулы в \(\mathbb {R}^2\), \(\mathbb {R}^3\)</h1>
+<h1 id="a0000000037">1.5 Замена переменных, обращение ориентации и формулы в \(\mathbb {R}^2\), \(\mathbb {R}^3\)</h1>
 <div class="proposition_thmwrapper theorem-style-plain" id="prop:domain_to_cube">
   <div class="proposition_thmheading">
     <span class="proposition_thmcaption">
     Proposition
     </span>
-    <span class="proposition_thmlabel">16</span>
+    <span class="proposition_thmlabel">19</span>
     <span class="proposition_thmtitle">Переход от интеграла по области к сингулярному кубу</span>
     <div class="thm_header_extras">
 
@@ -1275,7 +1550,7 @@
 
     <a class="icon proof" href="sect0001.html#prop:domain_to_cube">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000035"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000038"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -1291,9 +1566,13 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#def:singular_cube">Definition 10</a></li>
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
           
-          <li><a href="sect0001.html#def:singular_cube">Definition 10</a></li>
+          <li><a href="sect0001.html#lem:open_cube_ae">Lemma 12</a></li>
+          
+          <li><a href="sect0001.html#lem:alt_basis">Lemma 6</a></li>
+          
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
           
         </ul>
     
@@ -1313,8 +1592,6 @@
         
         <ul class="uses">
           
-          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.openUnitCube" class="lean_decl">SingularStokes.openUnitCube</a></li>
-          
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integral_domain_eq_integrateCube" class="lean_decl">SingularStokes.integral_domain_eq_integrateCube</a></li>
           
         </ul>
@@ -1326,14 +1603,14 @@
         </div>
   </div>
   <div class="proposition_thmcontent">
-  <p>    Пусть \(A \subseteq \mathbb {R}^n\) открыто, \(D \subseteq A\) измеримо с \(\mu (D \setminus D^\circ ) = 0\), а куб \(\sigma \in \mathcal{Q}_n(A)\) отображает открытый куб \((0, 1)^n\) биективно на \(D^\circ \) с \(\det D\sigma (x) {\gt} 0\) для всех \(x \in (0, 1)^n\). Тогда для любой непрерывной на \(A\) формы \(\omega : \mathbb {R}^n \to \Lambda ^n(\mathbb {R}^n)\) выполняется </p>
-<div class="displaymath" id="a0000000036">
+  <p>    Пусть \(A, D \subseteq \mathbb {R}^n\), \(\mu (D \setminus D^\circ ) = 0\), а куб \(\sigma \in \mathcal{Q}_n(A)\) отображает открытый куб \((0, 1)^n\) биективно на \(D^\circ \) с \(\det D\sigma (x) {\gt} 0\) для всех \(x \in (0, 1)^n\). Тогда для любой \(n\)-формы \(\omega : \mathbb {R}^n \to \Lambda ^n(\mathbb {R}^n)\) выполняется </p>
+<div class="displaymath" id="a0000000039">
   \[  \int _{D} \omega (y)(e_0, \dots , e_{n-1})\, dy = \int _{\sigma } \omega .  \]
 </div>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000035">
+<div class="proof_wrapper" id="a0000000038">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -1341,7 +1618,95 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Для любой \(n\)-формы на \(\mathbb {R}^n\) выполняется \((\sigma ^*\omega )(x)(e_0, \dots , e_{n-1}) = \det D\sigma (x) \cdot \omega (\sigma (x))(e_0, \dots , e_{n-1})\). Поскольку \(D \setminus D^\circ \) и \(I^n \setminus (0, 1)^n\) имеют нулевую меру Лебега, формула замены переменных из Mathlib4 (<span class="ttfamily">integral_image_eq_integral_abs_det_fderiv_smul</span>) с учетом \(\det D\sigma {\gt} 0\) дает искомое равенство. </p>
+  <p> Из Леммы&#160;<a href="sect0001.html#lem:alt_basis">6</a> и кососимметричности следует \((\sigma ^*\omega )(x)(e_0, \dots , e_{n-1}) = \det D\sigma (x) \cdot \omega (\sigma (x))(e_0, \dots , e_{n-1})\). Поскольку \(D \setminus D^\circ \) и (по Лемме&#160;<a href="sect0001.html#lem:open_cube_ae">12</a>) \(I^n \setminus (0, 1)^n\) имеют нулевую меру Лебега, формула замены переменных из Mathlib4 с учетом \(\det D\sigma {\gt} 0\) дает искомое равенство. </p>
+
+  </div>
+</div>
+<div class="proposition_thmwrapper theorem-style-plain" id="prop:reverse_cube">
+  <div class="proposition_thmheading">
+    <span class="proposition_thmcaption">
+    Proposition
+    </span>
+    <span class="proposition_thmlabel">20</span>
+    <span class="proposition_thmtitle">Смена знака при обращении ориентации куба</span>
+    <div class="thm_header_extras">
+
+    
+    ✓
+        </div>
+    <div class="thm_header_hidden_extras">
+
+    <a class="icon proof" href="sect0001.html#prop:reverse_cube">#</a>
+    
+    <a class="icon proof" href="sect0001.html#a0000000040"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+</a>
+    
+    
+    <button class="modal"><svg  class="icon icon-mindmap "><use xlink:href="symbol-defs.svg#icon-mindmap"></use></svg>
+</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Uses</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
+          
+          <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+    
+    <button class="modal lean">L∃∀N</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Lean declarations</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.reverseCoord" class="lean_decl">SingularStokes.reverseCoord</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.reverseCube" class="lean_decl">SingularStokes.reverseCube</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateCube_reverse" class="lean_decl">SingularStokes.integrateCube_reverse</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+        </div>
+  </div>
+  <div class="proposition_thmcontent">
+  <p>    Для \(i \in \operatorname {Fin} k\) пусть \(R_i : \mathbb {R}^k \to \mathbb {R}^k\) отражает \(i\)-ю координату (\(t_i \mapsto 1 - t_i\)). Тогда для любого куба \(\sigma \in \mathcal{Q}_k(A)\) куб \(\sigma \circ R_i\) принадлежит \(\mathcal{Q}_k(A)\) и для любой \(k\)-формы \(\omega \) выполняется </p>
+<div class="displaymath" id="a0000000041">
+  \[  \int _{\sigma \circ R_i} \omega = -\int _{\sigma } \omega .  \]
+</div>
+
+  </div>
+</div>
+<div class="proof_wrapper" id="a0000000040">
+  <div class="proof_heading">
+    <span class="proof_caption">
+    Proof
+    </span>
+    <span class="expand-proof">▶</span>
+  </div>
+  <div class="proof_content">
+  <p> Отражение \(R_i\) является инволютивной биекцией \(I^k \to I^k\) с постоянным якобианом \(\det DR_i = -1\). Замена переменных сохраняет интеграл по \(I^k\) (так как \(|\det DR_i| = 1\)), а дифференцирование сложной функции меняет знак ровно у \(i\)-го аргумента полилинейной формы \(\omega \). </p>
 
   </div>
 </div>
@@ -1350,8 +1715,8 @@
     <span class="proposition_thmcaption">
     Proposition
     </span>
-    <span class="proposition_thmlabel">17</span>
-    <span class="proposition_thmtitle">Координатные формулы внешнего дифференциала в \(\mathbb {R}^2\) и \(\mathbb {R}^3\)</span>
+    <span class="proposition_thmlabel">21</span>
+    <span class="proposition_thmtitle">Координатные формулы и конструкторы форм в \(\mathbb {R}^2\) и \(\mathbb {R}^3\)</span>
     <div class="thm_header_extras">
 
     
@@ -1361,7 +1726,7 @@
 
     <a class="icon proof" href="sect0001.html#prop:dim2_dim3">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000037"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000042"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -1379,7 +1744,9 @@
           
           <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
-          <li><a href="sect0001.html#lem:ext_deriv_as_div">Lemma 8</a></li>
+          <li><a href="sect0001.html#lem:ext_deriv_as_div">Lemma 9</a></li>
+          
+          <li><a href="sect0001.html#lem:alt_basis">Lemma 6</a></li>
           
         </ul>
     
@@ -1403,6 +1770,14 @@
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.extDeriv_dim3" class="lean_decl">SingularStokes.extDeriv_dim3</a></li>
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.mkForm1_dim2" class="lean_decl">SingularStokes.mkForm1_dim2</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.mkForm2_dim3" class="lean_decl">SingularStokes.mkForm2_dim3</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.extDeriv_mkForm1_dim2" class="lean_decl">SingularStokes.extDeriv_mkForm1_dim2</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.extDeriv_mkForm2_dim3" class="lean_decl">SingularStokes.extDeriv_mkForm2_dim3</a></li>
+          
         </ul>
     
       </div>
@@ -1415,20 +1790,22 @@
   
 <ol class="enumerate">
   <li><p>Для гладкой \(1\)-формы \(\eta \) на открытом множестве \(A \subseteq \mathbb {R}^2\) в каждой точке \(x \in A\): </p>
-<div class="displaymath" id="a0000000038">
+<div class="displaymath" id="a0000000043">
   \[  (d\eta )(x)(e_0, e_1) = \frac{\partial }{\partial x_0}\big(\eta (x)(e_1)\big) - \frac{\partial }{\partial x_1}\big(\eta (x)(e_0)\big).  \]
 </div>
+<p> Для гладких \(P, Q\) конструктор <span class="ttfamily">mkForm1_dim2</span> строит гладкую \(1\)-форму \(P\, dx + Q\, dy\) с \(d\eta (e_0, e_1) = \partial Q / \partial x_0 - \partial P / \partial x_1\). </p>
 </li>
   <li><p>Для гладкой \(2\)-формы \(\omega \) на открытом множестве \(A \subseteq \mathbb {R}^3\) в каждой точке \(x \in A\): </p>
-<div class="displaymath" id="a0000000039">
+<div class="displaymath" id="a0000000044">
   \[  (d\omega )(x)(e_0, e_1, e_2) = \frac{\partial }{\partial x_0}\big(\omega (x)(e_1, e_2)\big) - \frac{\partial }{\partial x_1}\big(\omega (x)(e_0, e_2)\big) + \frac{\partial }{\partial x_2}\big(\omega (x)(e_0, e_1)\big).  \]
 </div>
+<p> Для гладких \(P, Q, R\) конструктор <span class="ttfamily">mkForm2_dim3</span> строит гладкую \(2\)-форму \(P\, dy\wedge dz + Q\, dz\wedge dx + R\, dx\wedge dy\) с \(d\omega (e_0, e_1, e_2) = \partial P / \partial x_0 + \partial Q / \partial x_1 + \partial R / \partial x_2\). </p>
 </li>
 </ol>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000037">
+<div class="proof_wrapper" id="a0000000042">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -1436,7 +1813,7 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Непосредственные частные случаи Леммы&#160;<a href="sect0001.html#lem:ext_deriv_as_div">8</a> при \(k = 1\) и \(k = 2\). </p>
+  <p> Общие формулы являются частными случаями Леммы&#160;<a href="sect0001.html#lem:ext_deriv_as_div">9</a> при \(k = 1\) и \(k = 2\); формулы для конструкторов получаются подстановкой базисных форм \(\mathrm{basisAlt}_q\) по Лемме&#160;<a href="sect0001.html#lem:alt_basis">6</a>. </p>
 
   </div>
 </div>

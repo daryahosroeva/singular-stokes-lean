@@ -27,20 +27,18 @@ def divField {k : ℕ} (η : DiffForm k (k + 1)) (i : Fin (k + 1)) (x : Fin (k +
 /-- Непрерывный линейный функционал вычисления k-формы с чередующимся знаком на i-й грани. -/
 private def divFieldCLM {k : ℕ} (i : Fin (k + 1)) :
     ((Fin (k + 1) → ℝ) [⋀^Fin k]→L[ℝ] ℝ) →L[ℝ] ℝ :=
-  LinearMap.mkContinuous
-    { toFun := fun α => (-1 : ℝ) ^ (i : ℕ) * α (fun j => Pi.single (i.succAbove j) 1)
-      map_add' := fun α β => by simp [mul_add]
-      map_smul' := fun c α => by simp [smul_eq_mul]; ring }
-    (∏ j : Fin k, ‖(Pi.single (i.succAbove j) (1 : ℝ) : Fin (k + 1) → ℝ)‖)
-    fun α => by
-      simp only [LinearMap.coe_mk, AddHom.coe_mk]
-      rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, mul_comm]
-      exact α.le_opNorm _
+  ((-1 : ℝ) ^ (i : ℕ)) • evalAltCLM (fun j => Pi.single (i.succAbove j) 1)
+
+private lemma divField_eq_comp {k : ℕ} (η : DiffForm k (k + 1)) (i : Fin (k + 1)) :
+    divField η i = fun x => divFieldCLM i (η x) := by
+  funext x
+  simp [divField, divFieldCLM, smul_eq_mul]
 
 private lemma divField_contDiffOn {k : ℕ} {U : Set (Fin (k + 1) → ℝ)}
     {η : DiffForm k (k + 1)} (hη : ContDiffOn ℝ ⊤ η U) (i : Fin (k + 1)) :
-    ContDiffOn ℝ ⊤ (divField η i) U :=
-  (divFieldCLM i).contDiff.comp_contDiffOn hη
+    ContDiffOn ℝ ⊤ (divField η i) U := by
+  rw [divField_eq_comp]
+  exact (divFieldCLM i).contDiff.comp_contDiffOn hη
 
 /-- Лемма 3.1: представление внешнего дифференциала как дивергенции поля divField. -/
 theorem extDeriv_eq_div {k : ℕ} {U : Set (Fin (k + 1) → ℝ)} (hU : IsOpen U)
@@ -53,12 +51,12 @@ theorem extDeriv_eq_div {k : ℕ} {U : Set (Fin (k + 1) → ℝ)} (hU : IsOpen U
   unfold extDeriv
   rw [ContinuousAlternatingMap.alternatizeUncurryFin_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have hcomp : HasFDerivAt (divField η i) ((divFieldCLM i).comp (fderiv ℝ η x)) x :=
-    (divFieldCLM i).hasFDerivAt.comp x hη_diff.hasFDerivAt
+  have hcomp : HasFDerivAt (divField η i) ((divFieldCLM i).comp (fderiv ℝ η x)) x := by
+    rw [divField_eq_comp]
+    exact (divFieldCLM i).hasFDerivAt.comp x hη_diff.hasFDerivAt
   rw [hcomp.fderiv]
-  simp only [ContinuousLinearMap.comp_apply, divFieldCLM, LinearMap.mkContinuous_apply,
-    LinearMap.coe_mk, AddHom.coe_mk, zsmul_eq_mul]
-  simp only [Int.cast_pow, Int.cast_neg, Int.cast_one]
+  simp only [ContinuousLinearMap.comp_apply, divFieldCLM, smul_apply,
+    evalAltCLM_apply, smul_eq_mul, zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
   rfl
 
 /-- Теорема 3.1: теорема Стокса на стандартном единичном кубе I^{k+1}. -/
@@ -114,14 +112,9 @@ theorem stokes_std_cube {k : ℕ} {U : Set (Fin (k + 1) → ℝ)}
   have hint (b : Bool) : IntegrableOn
       (fun t => η (faceInclusion i b t) (fun j => Pi.single (i.succAbove j) 1)) (unitCube k) := by
     refine ContinuousOn.integrableOn_compact isCompact_Icc ?_
-    have hη_cont : ContinuousOn (fun x => η x (fun j => Pi.single (i.succAbove j) 1)) U := by
-      let ev : ((Fin (k + 1) → ℝ) [⋀^Fin k]→L[ℝ] ℝ) →L[ℝ] ℝ :=
-        ((-1 : ℝ) ^ (i : ℕ)) • divFieldCLM i
-      have heq : (fun x => η x (fun j => Pi.single (i.succAbove j) 1)) = fun x => ev (η x) := by
-        funext x
-        simp [ev, divFieldCLM, ← mul_assoc, ← pow_add, ← two_mul, pow_mul]
-      rw [heq]
-      exact ev.continuous.comp_continuousOn hη.continuousOn
+    have hη_cont : ContinuousOn (fun x => η x (fun j => Pi.single (i.succAbove j) 1)) U :=
+      (evalAltCLM (fun j => Pi.single (i.succAbove j) 1)).continuous.comp_continuousOn
+        hη.continuousOn
     exact hη_cont.comp (faceInclusion_contDiff i b).continuous.continuousOn
       fun t ht => hsub (faceInclusion_mapsTo_unitCube i b ht)
   rw [← integral_sub (hint true) (hint false)]
