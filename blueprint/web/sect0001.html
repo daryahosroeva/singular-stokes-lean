@@ -434,7 +434,7 @@
 
   </div>
 </div>
-<p>[Матричный определитель как альтернатива внешней алгебре]   Для формализации базисных кососимметрических форм \(\mathrm{basisAlt}_q\) был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (<span class="ttfamily">Matrix.detRowAlternating</span>). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма&#160;<a href="sect0001.html#lem:alt_basis">6</a>) к свойствам перестановок и функции <span class="ttfamily">det</span> в Mathlib4. Такой подход радикально снижает сложность формализации (<em>proof engineering overhead</em>) за счёт переиспользования готового API для <span class="ttfamily">Matrix.det</span> и <span class="ttfamily">Equiv.Perm</span> в Mathlib4.  </p>
+<p>[Матричный определитель как альтернатива внешней алгебре]   Для формализации базисных кососимметрических форм \(\mathrm{basisAlt}_q\) был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (<span class="ttfamily">Matrix.detRowAlternating</span>). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма&#160;<a href="sect0001.html#lem:alt_basis">6</a>) к свойствам перестановок и определителя в Mathlib4. Такой подход радикально снижает сложность формализации (<em>proof engineering overhead</em>) за счёт переиспользования готового API для <span class="ttfamily">Matrix.det</span> и <span class="ttfamily">Equiv.Perm</span> в Mathlib4 при работе с \(n\)-мерными формами в ITP.  </p>
 <div class="lemma_thmwrapper theorem-style-plain" id="lem:alt_basis">
   <div class="lemma_thmheading">
     <span class="lemma_thmcaption">
@@ -1623,7 +1623,7 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Из Леммы&#160;<a href="sect0001.html#lem:alt_basis">6</a> и кососимметричности следует \((\sigma ^*\omega )(x)(e_0, \dots , e_{n-1}) = \det D\sigma (x) \cdot \omega (\sigma (x))(e_0, \dots , e_{n-1})\). Поскольку \(D \setminus D^\circ \) и (по Лемме&#160;<a href="sect0001.html#lem:open_cube_ae">12</a>) \(I^n \setminus (0, 1)^n\) имеют нулевую меру Лебега, формула замены переменных из Mathlib4 с учетом \(\det D\sigma {\gt} 0\) дает искомое равенство. </p>
+  <p> Из Леммы&#160;<a href="sect0001.html#lem:alt_basis">6</a> и кососимметричности следует \((\sigma ^*\omega )(x)(e_0, \dots , e_{n-1}) = \det D\sigma (x) \cdot \omega (\sigma (x))(e_0, \dots , e_{n-1})\). Поскольку \(D \setminus D^\circ \) и (по Лемме&#160;<a href="sect0001.html#lem:open_cube_ae">12</a>) \(I^n \setminus (0, 1)^n\) имеют нулевую меру Лебега, формула замены переменных из Mathlib4 с учётом равенства \(|\det D\sigma (x)| = s \cdot \det D\sigma (x)\) и умножения на \(s\) (при \(s^2 = 1\)) даёт искомое равенство. </p>
 
   </div>
 </div>

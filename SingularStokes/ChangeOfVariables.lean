@@ -3,6 +3,8 @@ Copyright (c) 2026 Daria. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daria
 -/
+module
+
 import SingularStokes.SingularCube
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.LinearAlgebra.Determinant
