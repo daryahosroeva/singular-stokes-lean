@@ -51,7 +51,7 @@
   <a href="sect0001.html#a0000000037"><span class="toc_ref">1.5</span> <span class="toc_entry">Замена переменных, обращение ориентации и формулы в \(\mathbb {R}^2\), \(\mathbb {R}^3\)</span></a>
  </li>
 <li class="">
-  <a href="sect0001.html#a0000000045"><span class="toc_ref">1.6</span> <span class="toc_entry">Связанные работы и выводы</span></a>
+  <a href="sect0001.html#a0000000047"><span class="toc_ref">1.6</span> <span class="toc_entry">Связанные работы и выводы</span></a>
  </li>
 
   </ul>
@@ -66,6 +66,7 @@
 
 <div class="main-text">
 <h1 id="a0000000002">1 Теорема Стокса для дифференцируемых сингулярных цепей на открытых подмножествах \(\mathbb {R}^m\)</h1>
+
 <h1 id="a0000000003">1.1 Стандартный куб, вложения граней и индексация с нуля</h1>
 <p>Для прямой совместимости с типами \(\operatorname {Fin} n = \{ 0, 1, \dots , n - 1\} \) и функциональным пространством \(\mathbb {R}^n := (\operatorname {Fin} n \to \mathbb {R})\) в Lean&#160;4 всюду используется индексация координат с нуля, а размерность куба в теореме Стокса записывается как \(k + 1\) (что исключает вычитание \(k - 1\) на уровне натуральных чисел и автоматически охватывает случай \(k = 0\)). Обозначим через \(e_0, \dots , e_{n-1}\) стандартный базис пространства \(\mathbb {R}^n\) (<span class="ttfamily">Pi.single j 1</span>). </p>
 <div class="definition_thmwrapper theorem-style-definition" id="def:face_inclusion">
@@ -374,13 +375,12 @@
 
   </div>
 </div>
-<p><b class="bfseries">Типизация дифференциальных форм.</b> В библиотеке дифференциальная форма определена как функция \(\omega : \mathbb {R}^m \to \Lambda ^k(\mathbb {R}^m)\) без встроенного в тип доказательства гладкости (<span class="ttfamily">ContDiffMap</span>). Гипотеза о гладкости (<span class="ttfamily">ContDiffOn \(\mathbb {R}\) \(\top \) \(\omega \) \(A\)</span>) передается как отдельный аргумент. Это осознанный архитектурный компромисс: он делает вычисления с обратными образами алгоритмически прозрачными и позволяет избежать сложного синтеза экземпляров классов типов (typeclass synthesis) при дифференцировании по частям открытых множеств. Гладкость доказывается ровно там, где применяется теорема Стокса. </p>
 <h1 id="a0000000011">1.2 Дифференциальные формы, базисное разложение и локальный обратный образ</h1>
 <p>Обозначим через \(\Lambda ^k(\mathbb {R}^m) := \operatorname {Alt}^k_{\mathbb {R}}(\mathbb {R}^m, \mathbb {R})\) пространство непрерывных \(k\)-линейных кососимметрических функционалов на \(\mathbb {R}^m\) (<span class="ttfamily">ContinuousAlternatingMap</span>). Внешний дифференциал \(d\omega \) (<span class="ttfamily">extDeriv</span>) в Mathlib4 задается формулой альтернирования производной Фреше: </p>
 <div class="displaymath" id="a0000000012">
   \[  (d\omega )(x)(v_0, \dots , v_k) = \sum _{i=0}^{k} (-1)^i \big(D\omega (x) \cdot v_i\big)\big(v_{\delta _i(0)}, \dots , v_{\delta _i(k-1)}\big).  \]
 </div>
-<div class="definition_thmwrapper theorem-style-definition" id="rem:det_alt">
+<div class="definition_thmwrapper theorem-style-definition" id="def:pullback">
   <div class="definition_thmheading">
     <span class="definition_thmcaption">
     Definition
@@ -394,7 +394,7 @@
         </div>
     <div class="thm_header_hidden_extras">
 
-    <a class="icon proof" href="sect0001.html#rem:det_alt">#</a>
+    <a class="icon proof" href="sect0001.html#def:pullback">#</a>
     
     
     
@@ -417,6 +417,8 @@
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.evalAltCLM" class="lean_decl">SingularStokes.evalAltCLM</a></li>
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.evalAltCLM_apply" class="lean_decl">SingularStokes.evalAltCLM_apply</a></li>
+          
         </ul>
     
       </div>
@@ -434,7 +436,50 @@
 
   </div>
 </div>
-<p>[Матричный определитель как альтернатива внешней алгебре]   Для формализации базисных кососимметрических форм \(\mathrm{basisAlt}_q\) был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (<span class="ttfamily">Matrix.detRowAlternating</span>). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма&#160;<a href="sect0001.html#lem:alt_basis">6</a>) к свойствам перестановок и определителя в Mathlib4. Такой подход радикально снижает сложность формализации (<em>proof engineering overhead</em>) за счёт переиспользования готового API для <span class="ttfamily">Matrix.det</span> и <span class="ttfamily">Equiv.Perm</span> в Mathlib4 при работе с \(n\)-мерными формами в ITP.  </p>
+<p><b class="bfseries">Типизация дифференциальных форм.</b> В библиотеке дифференциальная форма определена как функция \(\omega : \mathbb {R}^m \to \Lambda ^k(\mathbb {R}^m)\) без встроенного в тип доказательства гладкости (<span class="ttfamily">ContDiffMap</span>). Гипотеза о гладкости (<span class="ttfamily">ContDiffOn \(\mathbb {R}\) \(\top \) \(\omega \) \(A\)</span>) передается как отдельный аргумент. Это осознанный архитектурный компромисс: он делает вычисления с обратными образами алгоритмически прозрачными и позволяет избежать сложного синтеза экземпляров классов типов (typeclass synthesis) при дифференцировании по частям открытых множеств. Гладкость доказывается ровно там, где применяется теорема Стокса. </p>
+<div class="remark_thmwrapper theorem-style-definition" id="rem:det_alt">
+  <div class="remark_thmheading">
+    <span class="remark_thmcaption">
+    Замечание
+    </span>
+    <span class="remark_thmlabel">1</span>
+    <span class="remark_thmtitle">Матричный определитель как альтернатива внешней алгебре</span>
+    <div class="thm_header_extras">
+
+        </div>
+    <div class="thm_header_hidden_extras">
+
+    <a class="icon proof" href="sect0001.html#rem:det_alt">#</a>
+    
+    
+    <button class="modal"><svg  class="icon icon-mindmap "><use xlink:href="symbol-defs.svg#icon-mindmap"></use></svg>
+</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Uses</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+    
+        </div>
+  </div>
+  <div class="remark_thmcontent">
+  <p>   Для формализации базисных кососимметрических форм \(\mathrm{basisAlt}_q\) был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (<span class="ttfamily">Matrix.detRowAlternating</span>). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма&#160;<a href="sect0001.html#lem:alt_basis">6</a>) к свойствам перестановок и определителя в Mathlib4. Такой подход радикально снижает сложность формализации (<em>proof engineering overhead</em>) за счет переиспользования готового API для <span class="ttfamily">Matrix.det</span> и <span class="ttfamily">Equiv.Perm</span> в Mathlib4 при работе с \(n\)-мерными формами в ITP. </p>
+
+  </div>
+</div>
 <div class="lemma_thmwrapper theorem-style-plain" id="lem:alt_basis">
   <div class="lemma_thmheading">
     <span class="lemma_thmcaption">
@@ -467,9 +512,9 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
-          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
         </ul>
     
@@ -492,6 +537,8 @@
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.basisAlt_apply" class="lean_decl">SingularStokes.basisAlt_apply</a></li>
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.alternating_basis_expand" class="lean_decl">SingularStokes.alternating_basis_expand</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.alternating_eq_sum_basisAlt" class="lean_decl">SingularStokes.alternating_eq_sum_basisAlt</a></li>
           
         </ul>
     
@@ -554,9 +601,9 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
-          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
           <li><a href="sect0001.html#lem:alt_basis">Lemma 6</a></li>
           
@@ -644,7 +691,7 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
         </ul>
     
@@ -718,7 +765,7 @@
           
           <li><a href="sect0001.html#def:div_field">Definition 8</a></li>
           
-          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
         </ul>
     
@@ -806,7 +853,7 @@
           
           <li><a href="sect0001.html#def:face_inclusion">Definition 1</a></li>
           
-          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
           <li><a href="sect0001.html#lem:ext_deriv_as_div">Lemma 9</a></li>
           
@@ -894,7 +941,7 @@
           
           <li><a href="sect0001.html#lem:face_basic">Lemma 2</a></li>
           
-          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
         </ul>
     
@@ -1256,6 +1303,20 @@
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChain_boundaryCube" class="lean_decl">SingularStokes.integrateChain_boundaryCube</a></li>
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChain_zero" class="lean_decl">SingularStokes.integrateChain_zero</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChain_add" class="lean_decl">SingularStokes.integrateChain_add</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChain_single" class="lean_decl">SingularStokes.integrateChain_single</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChain_neg" class="lean_decl">SingularStokes.integrateChain_neg</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChain_sub" class="lean_decl">SingularStokes.integrateChain_sub</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateChain_zsmul" class="lean_decl">SingularStokes.integrateChain_zsmul</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.boundary_single" class="lean_decl">SingularStokes.boundary_single</a></li>
+          
         </ul>
     
       </div>
@@ -1332,6 +1393,8 @@
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.boundary_boundaryCube" class="lean_decl">SingularStokes.boundary_boundaryCube</a></li>
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.boundary_boundary" class="lean_decl">SingularStokes.boundary_boundary</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.singularFace_singularFace" class="lean_decl">SingularStokes.singularFace_singularFace</a></li>
           
         </ul>
     
@@ -1539,12 +1602,96 @@
   </div>
 </div>
 <h1 id="a0000000037">1.5 Замена переменных, обращение ориентации и формулы в \(\mathbb {R}^2\), \(\mathbb {R}^3\)</h1>
+<div class="lemma_thmwrapper theorem-style-plain" id="lem:alt_det">
+  <div class="lemma_thmheading">
+    <span class="lemma_thmcaption">
+    Lemma
+    </span>
+    <span class="lemma_thmlabel">19</span>
+    <span class="lemma_thmtitle">Действие линейного оператора на форму старшей степени</span>
+    <div class="thm_header_extras">
+
+    
+    ✓
+        </div>
+    <div class="thm_header_hidden_extras">
+
+    <a class="icon proof" href="sect0001.html#lem:alt_det">#</a>
+    
+    <a class="icon proof" href="sect0001.html#a0000000038"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+</a>
+    
+    
+    <button class="modal"><svg  class="icon icon-mindmap "><use xlink:href="symbol-defs.svg#icon-mindmap"></use></svg>
+</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Uses</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="sect0001.html#lem:alt_basis">Lemma 6</a></li>
+          
+          <li><a href="sect0001.html#lem:alt_basis">Lemma 6</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+    
+    <button class="modal lean">L∃∀N</button>
+        <div class="modal-container">
+      <div class="modal-content">
+        <header>
+          <h1>Lean declarations</h1>
+          <button class="closebtn"><svg  class="icon icon-cross "><use xlink:href="symbol-defs.svg#icon-cross"></use></svg>
+</button>
+        </header>
+        
+        <ul class="uses">
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.alternating_comp_linearMap_det" class="lean_decl">SingularStokes.alternating_comp_linearMap_det</a></li>
+          
+        </ul>
+    
+      </div>
+    </div>
+
+    
+        </div>
+  </div>
+  <div class="lemma_thmcontent">
+  <p>    Для любой \(n\)-формы \(\alpha \in \Lambda ^n(\mathbb {R}^n)\) и любого линейного оператора \(L : \mathbb {R}^n \to \mathbb {R}^n\) выполняется </p>
+<div class="displaymath" id="a0000000039">
+  \[  \alpha (Le_0, \dots , Le_{n-1}) = \det (L)\, \alpha (e_0, \dots , e_{n-1}).  \]
+</div>
+
+  </div>
+</div>
+<div class="proof_wrapper" id="a0000000038">
+  <div class="proof_heading">
+    <span class="proof_caption">
+    Proof
+    </span>
+    <span class="expand-proof">▶</span>
+  </div>
+  <div class="proof_content">
+  <p> Из разложения Леммы&#160;<a href="sect0001.html#lem:alt_basis">6</a> и кососимметричности \(\alpha \) ненулевой вклад дают лишь перестановки \(\pi \in S_n\), что в точности совпадает с формулой определителя матрицы оператора \(L\) в стандартном базисе. </p>
+
+  </div>
+</div>
 <div class="proposition_thmwrapper theorem-style-plain" id="prop:domain_to_cube">
   <div class="proposition_thmheading">
     <span class="proposition_thmcaption">
     Proposition
     </span>
-    <span class="proposition_thmlabel">19</span>
+    <span class="proposition_thmlabel">20</span>
     <span class="proposition_thmtitle">Переход от интеграла по области к сингулярному кубу</span>
     <div class="thm_header_extras">
 
@@ -1555,7 +1702,7 @@
 
     <a class="icon proof" href="sect0001.html#prop:domain_to_cube">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000038"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000040"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -1575,7 +1722,7 @@
           
           <li><a href="sect0001.html#lem:open_cube_ae">Lemma 12</a></li>
           
-          <li><a href="sect0001.html#lem:alt_basis">Lemma 6</a></li>
+          <li><a href="sect0001.html#lem:alt_det">Lemma 19</a></li>
           
           <li><a href="sect0001.html#def:singular_cube">Definition 11</a></li>
           
@@ -1609,13 +1756,13 @@
   </div>
   <div class="proposition_thmcontent">
   <p>    Пусть \(A, D \subseteq \mathbb {R}^n\), \(s \in \{ 1, -1\} \), \(\mu (D \setminus D^\circ ) = 0\), а куб \(\sigma \in \mathcal{Q}_n(A)\) отображает открытый куб \((0, 1)^n\) биективно на \(D^\circ \) с \(s \cdot \det D\sigma (x) \ge 0\) для всех \(x \in (0, 1)^n\). Тогда для любой \(n\)-формы \(\omega : \mathbb {R}^n \to \Lambda ^n(\mathbb {R}^n)\) выполняется </p>
-<div class="displaymath" id="a0000000039">
+<div class="displaymath" id="a0000000041">
   \[  \int _{D} \omega (y)(e_0, \dots , e_{n-1})\, dy = s \int _{\sigma } \omega .  \]
 </div>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000038">
+<div class="proof_wrapper" id="a0000000040">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -1623,7 +1770,7 @@
     <span class="expand-proof">▶</span>
   </div>
   <div class="proof_content">
-  <p> Из Леммы&#160;<a href="sect0001.html#lem:alt_basis">6</a> и кососимметричности следует \((\sigma ^*\omega )(x)(e_0, \dots , e_{n-1}) = \det D\sigma (x) \cdot \omega (\sigma (x))(e_0, \dots , e_{n-1})\). Поскольку \(D \setminus D^\circ \) и (по Лемме&#160;<a href="sect0001.html#lem:open_cube_ae">12</a>) \(I^n \setminus (0, 1)^n\) имеют нулевую меру Лебега, формула замены переменных из Mathlib4 с учётом равенства \(|\det D\sigma (x)| = s \cdot \det D\sigma (x)\) и умножения на \(s\) (при \(s^2 = 1\)) даёт искомое равенство. </p>
+  <p> Из Леммы&#160;<a href="sect0001.html#lem:alt_det">19</a> и кососимметричности следует \((\sigma ^*\omega )(x)(e_0, \dots , e_{n-1}) = \det D\sigma (x) \cdot \omega (\sigma (x))(e_0, \dots , e_{n-1})\). Поскольку \(D \setminus D^\circ \) и (по Лемме&#160;<a href="sect0001.html#lem:open_cube_ae">12</a>) \(I^n \setminus (0, 1)^n\) имеют нулевую меру Лебега, формула замены переменных из Mathlib4 с учетом равенства \(|\det D\sigma (x)| = s \cdot \det D\sigma (x)\) и умножения на \(s\) (при \(s^2 = 1\)) дает искомое равенство. </p>
 
   </div>
 </div>
@@ -1632,7 +1779,7 @@
     <span class="proposition_thmcaption">
     Proposition
     </span>
-    <span class="proposition_thmlabel">20</span>
+    <span class="proposition_thmlabel">21</span>
     <span class="proposition_thmtitle">Смена знака при обращении ориентации куба</span>
     <div class="thm_header_extras">
 
@@ -1643,7 +1790,7 @@
 
     <a class="icon proof" href="sect0001.html#prop:reverse_cube">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000040"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000042"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -1687,6 +1834,12 @@
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.integrateCube_reverse" class="lean_decl">SingularStokes.integrateCube_reverse</a></li>
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.reverseCoord_contDiff" class="lean_decl">SingularStokes.reverseCoord_contDiff</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.reverseCoord_mapsTo_unitCube" class="lean_decl">SingularStokes.reverseCoord_mapsTo_unitCube</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.reverseCoord_reverseCoord" class="lean_decl">SingularStokes.reverseCoord_reverseCoord</a></li>
+          
         </ul>
     
       </div>
@@ -1697,13 +1850,13 @@
   </div>
   <div class="proposition_thmcontent">
   <p>    Для \(i \in \operatorname {Fin} k\) пусть \(R_i : \mathbb {R}^k \to \mathbb {R}^k\) отражает \(i\)-ю координату (\(t_i \mapsto 1 - t_i\)). Тогда для любого куба \(\sigma \in \mathcal{Q}_k(A)\) куб \(\sigma \circ R_i\) принадлежит \(\mathcal{Q}_k(A)\) и для любой \(k\)-формы \(\omega \) выполняется </p>
-<div class="displaymath" id="a0000000041">
+<div class="displaymath" id="a0000000043">
   \[  \int _{\sigma \circ R_i} \omega = -\int _{\sigma } \omega .  \]
 </div>
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000040">
+<div class="proof_wrapper" id="a0000000042">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -1720,7 +1873,7 @@
     <span class="proposition_thmcaption">
     Proposition
     </span>
-    <span class="proposition_thmlabel">21</span>
+    <span class="proposition_thmlabel">22</span>
     <span class="proposition_thmtitle">Координатные формулы и конструкторы форм в \(\mathbb {R}^2\) и \(\mathbb {R}^3\)</span>
     <div class="thm_header_extras">
 
@@ -1731,7 +1884,7 @@
 
     <a class="icon proof" href="sect0001.html#prop:dim2_dim3">#</a>
     
-    <a class="icon proof" href="sect0001.html#a0000000042"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
+    <a class="icon proof" href="sect0001.html#a0000000044"><svg  class="icon icon-cogs "><use xlink:href="symbol-defs.svg#icon-cogs"></use></svg>
 </a>
     
     
@@ -1747,7 +1900,7 @@
         
         <ul class="uses">
           
-          <li><a href="sect0001.html#rem:det_alt">Definition 5</a></li>
+          <li><a href="sect0001.html#def:pullback">Definition 5</a></li>
           
           <li><a href="sect0001.html#lem:ext_deriv_as_div">Lemma 9</a></li>
           
@@ -1783,6 +1936,14 @@
           
           <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.extDeriv_mkForm2_dim3" class="lean_decl">SingularStokes.extDeriv_mkForm2_dim3</a></li>
           
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.mkForm1_dim2_contDiffOn" class="lean_decl">SingularStokes.mkForm1_dim2_contDiffOn</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.mkForm2_dim3_contDiffOn" class="lean_decl">SingularStokes.mkForm2_dim3_contDiffOn</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.mkForm1_dim2_apply" class="lean_decl">SingularStokes.mkForm1_dim2_apply</a></li>
+          
+          <li><a href="https://daryahosroeva.github.io/singular-stokes-lean/docs/find/#doc/SingularStokes.mkForm2_dim3_apply" class="lean_decl">SingularStokes.mkForm2_dim3_apply</a></li>
+          
         </ul>
     
       </div>
@@ -1795,13 +1956,13 @@
   
 <ol class="enumerate">
   <li><p>Для гладкой \(1\)-формы \(\eta \) на открытом множестве \(A \subseteq \mathbb {R}^2\) в каждой точке \(x \in A\): </p>
-<div class="displaymath" id="a0000000043">
+<div class="displaymath" id="a0000000045">
   \[  (d\eta )(x)(e_0, e_1) = \frac{\partial }{\partial x_0}\big(\eta (x)(e_1)\big) - \frac{\partial }{\partial x_1}\big(\eta (x)(e_0)\big).  \]
 </div>
 <p> Для гладких \(P, Q\) конструктор <span class="ttfamily">mkForm1_dim2</span> строит гладкую \(1\)-форму \(P\, dx + Q\, dy\) с \(d\eta (e_0, e_1) = \partial Q / \partial x_0 - \partial P / \partial x_1\). </p>
 </li>
   <li><p>Для гладкой \(2\)-формы \(\omega \) на открытом множестве \(A \subseteq \mathbb {R}^3\) в каждой точке \(x \in A\): </p>
-<div class="displaymath" id="a0000000044">
+<div class="displaymath" id="a0000000046">
   \[  (d\omega )(x)(e_0, e_1, e_2) = \frac{\partial }{\partial x_0}\big(\omega (x)(e_1, e_2)\big) - \frac{\partial }{\partial x_1}\big(\omega (x)(e_0, e_2)\big) + \frac{\partial }{\partial x_2}\big(\omega (x)(e_0, e_1)\big).  \]
 </div>
 <p> Для гладких \(P, Q, R\) конструктор <span class="ttfamily">mkForm2_dim3</span> строит гладкую \(2\)-форму \(P\, dy\wedge dz + Q\, dz\wedge dx + R\, dx\wedge dy\) с \(d\omega (e_0, e_1, e_2) = \partial P / \partial x_0 + \partial Q / \partial x_1 + \partial R / \partial x_2\). </p>
@@ -1810,7 +1971,7 @@
 
   </div>
 </div>
-<div class="proof_wrapper" id="a0000000042">
+<div class="proof_wrapper" id="a0000000044">
   <div class="proof_heading">
     <span class="proof_caption">
     Proof
@@ -1822,7 +1983,7 @@
 
   </div>
 </div>
-<h1 id="a0000000045">1.6 Связанные работы и выводы</h1>
+<h1 id="a0000000047">1.6 Связанные работы и выводы</h1>
 <p> Существующие подходы к формализации теоремы Стокса (в частности, в проекте <span class="ttfamily">lean-stokes-theorem</span>) часто опираются на теорию гладких многообразий с краем (manifolds with boundary) и многообразий с углами (manifolds with corners). Применение такого аппарата к симплициальным триангуляциям (где углы неизбежны) приводит к комбинаторному взрыву при построении атласов и карт. В свою очередь, встроенная в Mathlib4 теорема о дивергенции на гиперкубе (<span class="ttfamily">MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable’</span>) работает непосредственно на параллелепипедах и сама по себе не предоставляет ни согласованного разбиения на кусочно-гладкие области с общими гранями, ни оператора границы с тождеством \(\partial ^2 = 0\), ни переноса форм вдоль произвольных гладких параметризаций. Наш выбор алгебро-топологического подхода на основе сингулярных кубов по М.&#160;Спиваку локализует всю геометрическую сложность в свободных абелевых группах цепей, оставляя анализу лишь интегрирование по стандартному кубу \([0,1]^n\). </p>
 <p>Разработанная библиотека предоставляет полное (без <span class="ttfamily">sorry</span>), машинно-верифицированное доказательство теоремы Стокса для сингулярных цепей, опирающееся исключительно на стандартные аксиомы Lean&#160;4 (<span class="ttfamily">propext</span>, <span class="ttfamily">Classical.choice</span>, <span class="ttfamily">Quot.sound</span>) и Mathlib4. Она уже интегрирована и применена в проекте <span class="ttfamily">hyperbolic-schlafli-lean</span> для формализации аналитического подхода И.&#160;Х.&#160;Сабитова при доказательстве гиперболической формулы Шлефли, предоставляя готовый API для сведения объемных интегралов к контурным. </p>
 

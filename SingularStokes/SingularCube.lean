@@ -27,15 +27,21 @@ open scoped Topology
 
 namespace SingularStokes
 
-/-- Открытый единичный n-мерный куб (0, 1)^n. -/
+/-- Definition 5.1: open unit `n`-cube `(0, 1)^n` in `ℝ^n`.
+
+Определение 5.1: открытый единичный `n`-мерный куб `(0, 1)^n` в `ℝ^n`. -/
 def openUnitCube (n : ℕ) : Set (Fin n → ℝ) :=
   Set.pi univ fun _ => Ioo (0 : ℝ) 1
 
-/-- Открытый куб (0, 1)^n лежит в замкнутом кубе [0, 1]^n. -/
+/-- Lemma 5.1: inclusion of the open unit cube `(0, 1)^n` into `[0, 1]^n`.
+
+Лемма 5.1: включение открытого куба `(0, 1)^n` в замкнутый куб `[0, 1]^n`. -/
 theorem openUnitCube_subset_unitCube (n : ℕ) : openUnitCube n ⊆ unitCube n := fun _ hx =>
   ⟨fun i => le_of_lt (hx i trivial).1, fun i => le_of_lt (hx i trivial).2⟩
 
-/-- Граница единичного куба имеет нулевую меру Лебега: (0, 1)^n =ᵐ [0, 1]^n. -/
+/-- Lemma 5.1: the boundary of `[0, 1]^n` has Lebesgue measure zero (`(0, 1)^n =ᵐ [0, 1]^n`).
+
+Лемма 5.1: граница единичного куба имеет нулевую меру Лебега: `(0, 1)^n =ᵐ [0, 1]^n`. -/
 theorem openUnitCube_ae_eq_unitCube (n : ℕ) :
     openUnitCube n =ᵐ[volume] unitCube n := by
   rw [MeasureTheory.ae_eq_set]
@@ -65,7 +71,9 @@ theorem openUnitCube_ae_eq_unitCube (n : ℕ) :
   simp only [↓reduceIte]
   exact (Set.toFinite ({0, 1} : Set ℝ)).measure_zero volume
 
-/-- Дифференцируемый сингулярный k-мерный куб в открытом множестве A ⊆ ℝ^m (по Спиваку). -/
+/-- Definition 5.1: smooth singular `k`-cube in `A ⊆ ℝ^m` (in the sense of Spivak).
+
+Определение 5.1: дифференцируемый сингулярный `k`-мерный куб в `A ⊆ ℝ^m` (по Спиваку). -/
 @[ext]
 structure SmoothSingularCube (k m : ℕ) (A : Set (Fin m → ℝ)) where
   toFun : (Fin k → ℝ) → (Fin m → ℝ)
@@ -73,7 +81,10 @@ structure SmoothSingularCube (k m : ℕ) (A : Set (Fin m → ℝ)) where
     ∃ U : Set (Fin k → ℝ),
       IsOpen U ∧ unitCube k ⊆ U ∧ ContDiffOn ℝ ⊤ toFun U ∧ MapsTo toFun U A
 
-/-- (i, hi)-грань сингулярного (k+1)-мерного куба: σ_{(i,hi)} = σ ∘ ι_{i,hi}. -/
+/-- Definition 5.1: `(i, hi)`-face of a singular `(k+1)`-cube, `σ_{(i,hi)} = σ ∘ ι_{i,hi}`.
+
+Определение 5.1: `(i, hi)`-грань сингулярного `(k+1)`-мерного куба: `σ_{(i,hi)} = σ ∘
+ι_{i,hi}`. -/
 def singularFace {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube (k + 1) m A) (i : Fin (k + 1)) (hi : Bool) :
     SmoothSingularCube k m A where
@@ -87,12 +98,17 @@ def singularFace {k m : ℕ} {A : Set (Fin m → ℝ)}
     · intro t ht
       exact hmap ht
 
-/-- Интеграл k-формы ω по сингулярному k-мерному кубу σ. -/
+/-- Definition 5.1: integral `∫_σ ω` of a `k`-form `ω` over a singular `k`-cube `σ`.
+
+Определение 5.1: интеграл `k`-формы `ω` по сингулярному `k`-мерному кубу `σ`. -/
 def integrateCube {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube k m A) (ω : DiffForm k m) : ℝ :=
   ∫ x in unitCube k, pullbackForm σ.toFun ω x (fun j => Pi.single j 1)
 
-/-- Если два куба совпадают на открытом множестве V ⊇ (0, 1)^k, их интегралы равны. -/
+/-- Lemma 5.2: local congruence of cube integrals when two cubes agree on an open set `V ⊇ (0,
+1)^k`.
+
+Лемма 5.2: локальное совпадение интегралов двух кубов, совпадающих на открытом `V ⊇ (0, 1)^k`. -/
 theorem integrateCube_congr {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ₁ σ₂ : SmoothSingularCube k m A) (ω : DiffForm k m)
     {V : Set (Fin k → ℝ)} (hV : IsOpen V) (hsub : openUnitCube k ⊆ V)
@@ -109,7 +125,9 @@ theorem integrateCube_congr {k m : ℕ} {A : Set (Fin m → ℝ)}
   have hdf : fderiv ℝ σ₁.toFun x = fderiv ℝ σ₂.toFun x := h_ev.fderiv_eq
   simp only [pullbackForm, hfx, hdf]
 
-/-- согласование обратного образа на гранях (Face Matching). -/
+/-- Lemma 5.3 (Face Matching): compatibility of pullbacks along the `(i, hi)`-face inclusion.
+
+Лемма 5.3: согласование обратного образа на гранях (Face Matching). -/
 theorem face_matching {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube (k + 1) m A) (ω : DiffForm k m)
     (i : Fin (k + 1)) (hi : Bool) {t : Fin k → ℝ} (ht : t ∈ unitCube k) :

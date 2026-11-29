@@ -27,7 +27,11 @@ open Set Finset MeasureTheory
 
 namespace SingularStokes
 
-/-- Векторное поле F_i(x) = (-1)^i · η(x)(e_{δ_i(0)}, ..., e_{δ_i(k-1)}). -/
+/-- Definition 4.1: divergence vector field `F_i(x) = (-1)^i · η(x)(e_{δ_i(0)}, ...,
+e_{δ_i(k-1)})`.
+
+Определение 4.1: векторное поле дивергенции `F_i(x) = (-1)^i · η(x)(e_{δ_i(0)}, ...,
+e_{δ_i(k-1)})`. -/
 def divField {k : ℕ} (η : DiffForm k (k + 1)) (i : Fin (k + 1)) (x : Fin (k + 1) → ℝ) : ℝ :=
   (-1 : ℝ) ^ (i : ℕ) * η x (fun j => Pi.single (i.succAbove j) 1)
 
@@ -47,7 +51,9 @@ private lemma divField_contDiffOn {k : ℕ} {U : Set (Fin (k + 1) → ℝ)}
   rw [divField_eq_comp]
   exact (divFieldCLM i).contDiff.comp_contDiffOn hη
 
-/-- представление внешнего дифференциала как дивергенции поля divField. -/
+/-- Lemma 4.1: representation of the exterior derivative `(dη)(x)(e_0, ..., e_k)` as `div F(x)`.
+
+Лемма 4.1: представление внешнего дифференциала как дивергенции поля `divField`. -/
 theorem extDeriv_eq_div {k : ℕ} {U : Set (Fin (k + 1) → ℝ)} (hU : IsOpen U)
     {η : DiffForm k (k + 1)} (hη : ContDiffOn ℝ ⊤ η U)
     {x : Fin (k + 1) → ℝ} (hx : x ∈ U) :
@@ -66,7 +72,9 @@ theorem extDeriv_eq_div {k : ℕ} {U : Set (Fin (k + 1) → ℝ)} (hU : IsOpen U
     evalAltCLM_apply, smul_eq_mul, zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
   rfl
 
-/-- теорема Стокса на стандартном единичном кубе I^{k+1}. -/
+/-- Theorem 4.1: Stokes' theorem on the standard unit cube `I^{k+1}` via the divergence theorem.
+
+Теорема 4.1: теорема Стокса на стандартном единичном кубе `I^{k+1}`. -/
 theorem stokes_std_cube {k : ℕ} {U : Set (Fin (k + 1) → ℝ)}
     (hU : IsOpen U) (hsub : unitCube (k + 1) ⊆ U)
     {η : DiffForm k (k + 1)} (hη : ContDiffOn ℝ ⊤ η U) :

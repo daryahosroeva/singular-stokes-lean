@@ -1,0 +1,506 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[english, russian]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue, pdfencoding=auto]{hyperref}
+
+\emergencystretch=2em
+\newcommand{\lean}[1]{{\small\nolinkurl{#1}}}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Определение}[section]
+\newtheorem{remark}{Замечание}[section]
+\theoremstyle{plain}
+\newtheorem{theorem}{Теорема}[section]
+\newtheorem{lemma}{Лемма}[section]
+\newtheorem{proposition}{Предложение}[section]
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Fin}{\operatorname{Fin}}
+\newcommand{\succAbove}{\operatorname{succAbove}}
+\newcommand{\divop}{\operatorname{div}}
+
+\title{Библиотека \texttt{singular-stokes-lean}:\\
+теорема Стокса для дифференцируемых сингулярных цепей \\
+на открытых подмножествах $\R^m$ в Lean~4}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Назначение, архитектура и соглашения}
+% ============================================================
+
+Настоящий документ описывает математическое содержание, структуру доказательств и программный интерфейс (API) верифицированной библиотеки \lean{singular-stokes-lean} для системы доказательства теорем Lean~4 (совместимой с Mathlib4 версии \lean{v4.36.0}). Все утверждения библиотеки доказаны полностью (без \lean{sorry}) и опираются исключительно на стандартные аксиомы Lean~4 (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}).
+
+Ключевая особенность формализации --- \emph{локальность} по М.~Спиваку~\cite{spivak}: дифференциальная форма $\omega$ предполагается гладкой лишь на произвольном открытом множестве $A \subseteq \R^m$ (и может иметь особенности вне $A$), а сингулярный куб $\sigma$ --- гладким на некоторой открытой окрестности $U \supseteq [0, 1]^k$ с условием $\sigma(U) \subseteq A$.
+
+Для прямой совместимости с типом $\Fin n = \{0, 1, \dots, n - 1\}$ и функциональным пространством $\R^n := (\Fin n \to \R)$ в Mathlib4 всюду принята индексация координат с нуля, а размерность куба в теореме Стокса записывается как $k + 1$ (что исключает усеченное вычитание $k - 1$ на натуральных числах и автоматически охватывает случай $k = 0$, т.~е. формулу Ньютона--Лейбница). Стандартный базис пространства $\R^n$ обозначается через $e_0, \dots, e_{n-1}$ (в Lean~4: \lean{Pi.single j 1}).
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}p{10.4cm}@{}}
+\toprule
+\textbf{Модуль Lean 4} & \textbf{Основные определения и теоремы} \\
+\midrule
+\lean{SingularStokes.StandardCube} & Единичный куб $I^n$, вложения граней $\iota_{i,\varepsilon}$, дифференциал $D\iota_{i,\varepsilon}$ и кубическое тождество композиции граней. \\
+\lean{SingularStokes.Pullback} & Дифференциальные формы \lean{DiffForm}, базисные формы \lean{basisAlt}, обратный образ $f^*\omega$, гладкость и локальная естественность $d(f^*\omega) = f^*(d\omega)$. \\
+\lean{SingularStokes.BoxStokes} & Векторное поле \lean{divField}, представление $d\eta$ как дивергенции и теорема Стокса на стандартном кубе $I^{k+1}$. \\
+\lean{SingularStokes.SingularCube} & Открытый куб $(0, 1)^n$, сингулярные кубы \lean{SmoothSingularCube}, грани, интеграл по кубу, локальное совпадение интегралов и согласование граней. \\
+\lean{SingularStokes.Chain} & Сингулярные цепи \lean{SingularChain}, оператор границы $\partial$, полный API линейности интеграла по цепям и тождество $\partial^2 = 0$. \\
+\lean{SingularStokes.Stokes} & Теорема Стокса для сингулярного куба (\lean{stokes_cube}, \lean{stokes_cube_sum}) и произвольной сингулярной цепи (\lean{stokes_chains}). \\
+\lean{SingularStokes.ChangeOfVariables} & Связь интеграла по области $D \subseteq \R^n$ с интегралом по кубу (\lean{integral_domain_eq_integrateCube}) и смена знака при отражении координаты (\lean{integrateCube_reverse}). \\
+\lean{SingularStokes.Instances.Dim2Dim3} & Координатные формулы $d\omega$ в $\R^2$ и $\R^3$ и конструкторы явных форм $P\,dx + Q\,dy$ и $P\,dy\wedge dz + Q\,dz\wedge dx + R\,dx\wedge dy$. \\
+\bottomrule
+\end{tabular}
+\caption{Модульная структура библиотеки \texttt{singular-stokes-lean}.}
+\end{table}
+
+\textbf{Типизация дифференциальных форм.} В библиотеке дифференциальная форма определена как функция $\omega : \R^m \to \Lambda^k(\R^m)$ без встроенного в тип доказательства гладкости (\lean{ContDiffMap}). Гипотеза о гладкости (\lean{ContDiffOn ℝ ⊤ ω A}) передается как отдельный аргумент. Это осознанный архитектурный компромисс: он делает вычисления с обратными образами алгоритмически прозрачными и позволяет избежать сложного синтеза экземпляров классов типов (typeclass synthesis) при дифференцировании по частям открытых множеств. Гладкость доказывается ровно там, где применяется теорема Стокса.
+
+% ============================================================
+\section{Стандартный куб и вложения граней}
+% ============================================================
+
+Обозначим через $I^n := [0, 1]^n \subset \R^n$ (в Lean~4: \lean{unitCube n := Set.Icc 0 1}) замкнутый единичный $n$-мерный куб, а через $\mathring{I}^n := (0, 1)^n \subset \R^n$ --- открытый единичный куб (\lean{openUnitCube}).
+
+\begin{definition}[Монотонное вложение индексов и вложение грани] \label{def:face_inclusion}
+(\lean{unitCube}, \lean{faceVal}, \lean{faceInclusion}).
+Для $i \in \Fin(k + 1)$ пусть $\delta_i = \succAbove(i) : \Fin k \hookrightarrow \Fin(k + 1)$ --- единственное строго возрастающее отображение, пропускающее индекс $i$:
+\[
+\delta_i(j) =
+\begin{cases}
+j, & j < i, \\
+j + 1, & j \ge i.
+\end{cases}
+\]
+Для булева флага стороны $\varepsilon \in \{\mathrm{false}, \mathrm{true}\}$ положим $\operatorname{val}(\mathrm{false}) = 0$, $\operatorname{val}(\mathrm{true}) = 1$ (\lean{faceVal}) и определим аффинное \emph{вложение $(i, \varepsilon)$-грани} $\iota_{i,\varepsilon} : \R^k \to \R^{k+1}$ через \lean{Fin.insertNth i (faceVal ε)} по правилу
+\begin{equation} \label{eq:face_inclusion}
+(\iota_{i,\varepsilon}(t))_r =
+\begin{cases}
+t_r, & r < i, \\
+\operatorname{val}(\varepsilon), & r = i, \\
+t_{r-1}, & r > i,
+\end{cases}
+\qquad r \in \Fin(k + 1).
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Гладкость и образ вложения грани] \label{lem:face_basic}
+(\lean{faceInclusion_contDiff}, \lean{faceInclusion_mapsTo_unitCube}).
+Для любых $i \in \Fin(k + 1)$ и $\varepsilon \in \{\mathrm{false}, \mathrm{true}\}$ отображение $\iota_{i,\varepsilon} : \R^k \to \R^{k+1}$ бесконечно дифференцируемо на $\R^k$ и отображает единичный куб $I^k$ в $I^{k+1}$.
+\end{lemma}
+\begin{proof}
+Разбирая координату $r \in \Fin(k + 1)$ по случаям $r = i$ и $r = \delta_i(j)$ (\lean{Fin.succAboveCases}), видим, что $(\iota_{i,\varepsilon}(t))_r$ является либо константой $\operatorname{val}(\varepsilon) \in [0, 1]$, либо координатной проекцией $t_j$. Из покоординатного критерия гладкости (\lean{contDiff_pi}) следует $\iota_{i,\varepsilon} \in C^\infty(\R^k, \R^{k+1})$, а из $t_j \in [0, 1]$ и $\operatorname{val}(\varepsilon) \in \{0, 1\} \subset [0, 1]$ --- включение $\iota_{i,\varepsilon}(I^k) \subseteq I^{k+1}$.
+\end{proof}
+
+\begin{lemma}[Дифференциал вложения грани] \label{lem:fderiv_face}
+(\lean{fderiv_faceInclusion_apply_single}).
+Для любых $i \in \Fin(k + 1)$, $\varepsilon \in \{\mathrm{false}, \mathrm{true}\}$, $t \in \R^k$ и базисного вектора $e_j \in \R^k$ ($j \in \Fin k$) производная Фреше $D\iota_{i,\varepsilon}(t) : \R^k \to \R^{k+1}$ действует на базис формулой
+\begin{equation} \label{eq:fderiv_face}
+D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Введем непрерывный линейный оператор $L : \R^k \to \R^{k+1}$ по формуле $(Lx)_i = 0$ и $(Lx)_{\delta_i(m)} = x_m$. Тогда $\iota_{i,\varepsilon}(x) = Lx + \iota_{i,\varepsilon}(0)$ для всех $x \in \R^k$. Поскольку производная Фреше суммы непрерывного линейного оператора и константы равна $L$, имеем $D\iota_{i,\varepsilon}(t) = L$. Подстановка $x = e_j$ дает $(Le_j)_i = 0 = (e_{\delta_i(j)})_i$ (так как $\delta_i(j) \ne i$) и $(Le_j)_{\delta_i(m)} = (e_j)_m = (e_{\delta_i(j)})_{\delta_i(m)}$ в силу инъективности $\delta_i$.
+\end{proof}
+
+\begin{lemma}[Кубическое тождество композиции граней] \label{lem:cubical_identity}
+(\lean{faceInclusion_comp_faceInclusion}).
+Для любых $a, b \in \Fin(k + 1)$ с условием $a \le b$ и любых $\varepsilon, \delta \in \{\mathrm{false}, \mathrm{true}\}$ выполняется тождество отображений $\R^k \to \R^{k+2}$:
+\begin{equation} \label{eq:cubical_identity}
+\iota_{b+1,\delta} \circ \iota_{a,\varepsilon} = \iota_{a,\varepsilon} \circ \iota_{b,\delta},
+\end{equation}
+где $b + 1 = b.\mathrm{succ} \in \Fin(k + 2)$ и $a = a.\mathrm{castSucc} \in \Fin(k + 2)$.
+\end{lemma}
+\begin{proof}
+Из условия $a \le b$ непосредственно вытекают три индексных тождества в $\Fin(k + 2)$:
+\[
+\delta_{a.\mathrm{castSucc}}(b) = b.\mathrm{succ}, \qquad
+\delta_{b.\mathrm{succ}}(a) = a.\mathrm{castSucc}, \qquad
+\delta_{b.\mathrm{succ}}(\delta_a(m)) = \delta_{a.\mathrm{castSucc}}(\delta_b(m))
+\]
+для всех $m \in \Fin k$. Фиксируем $s \in \R^k$ и проверим равенство координат для произвольного $r \in \Fin(k + 2)$ с помощью последовательного разбора случаев по \lean{succAboveCases}:
+\begin{itemize}
+    \item при $r = b.\mathrm{succ}$ обе части дают $\operatorname{val}(\delta)$ (в правой части используется первое тождество);
+    \item при $r = \delta_{b.\mathrm{succ}}(a) = a.\mathrm{castSucc}$ обе части дают $\operatorname{val}(\varepsilon)$ (используется второе тождество);
+    \item при $r = \delta_{b.\mathrm{succ}}(\delta_a(m)) = \delta_{a.\mathrm{castSucc}}(\delta_b(m))$ обе части дают $s_m$ (используется третье тождество).
+\end{itemize}
+\end{proof}
+
+
+% ============================================================
+\section{Дифференциальные формы, базисное разложение и обратный образ}
+% ============================================================
+
+Обозначим через $\Lambda^k(\R^m) := \operatorname{Alt}^k_{\R}(\R^m, \R)$ конечномерное банахово пространство непрерывных $k$-линейных кососимметрических функционалов на $\R^m$ (в Mathlib4: \lean{ContinuousAlternatingMap}).
+
+\begin{definition}[Дифференциальная форма, внешний дифференциал и обратный образ] \label{def:pullback}
+(\lean{DiffForm}, \lean{extDeriv}, \lean{pullbackForm}).
+\emph{Дифференциальной $k$-формой} на $\R^m$ называется отображение $\omega : \R^m \to \Lambda^k(\R^m)$. Форма называется \emph{гладкой} на $A \subseteq \R^m$, если $\omega \in C^\infty(A, \Lambda^k(\R^m))$ (\lean{ContDiffOn}). Ее \emph{внешний дифференциал} $d\omega : \R^m \to \Lambda^{k+1}(\R^m)$ (\lean{extDeriv}) в Mathlib4 задается формулой альтернирования производной Фреше:
+\begin{equation} \label{eq:ext_deriv}
+(d\omega)(x)(v_0, \dots, v_k) = \sum_{i=0}^{k} (-1)^i \big(D\omega(x) \cdot v_i\big)\big(v_{\delta_i(0)}, \dots, v_{\delta_i(k-1)}\big).
+\end{equation}
+Для отображения $f : \R^d \to \R^m$ \emph{обратный образ} $f^*\omega : \R^d \to \Lambda^k(\R^d)$ определяется в каждой точке $x \in \R^d$ формулой
+\begin{equation} \label{eq:pullback}
+(f^*\omega)(x)(v_0, \dots, v_{k-1}) := \omega(f(x))\big(Df(x) \cdot v_0, \dots, Df(x) \cdot v_{k-1}\big).
+\end{equation}
+\end{definition}
+
+Чтобы строго доказать бесконечную дифференцируемость обратного образа и конструировать явные координатные формы, в модуле \lean{Pullback} вводятся две универсальные конструкции: непрерывный функционал вычисления и базисные формы-определители.
+
+\begin{definition}[Функционал вычисления и базисные кососимметрические формы] \label{def:basis_alt}
+(\lean{evalAltCLM}, \lean{basisAlt}).
+\begin{enumerate}
+    \item Для фиксированного кортежа векторов $u = (u_0, \dots, u_{k-1}) \in (\R^m)^k$ определим непрерывный линейный функционал $\operatorname{ev}_u : \Lambda^k(\R^m) \to \R$, $\alpha \mapsto \alpha(u)$ с оценкой нормы $|\operatorname{ev}_u(\alpha)| \le \|\alpha\|\prod_{r=0}^{k-1}\|u_r\|$.
+    \item Для произвольного мультииндекса $q : \Fin k \to \Fin d$ определим постоянную базисную форму $\mathrm{basisAlt}_q \in \Lambda^k(\R^d)$ (математически $dx_{q_0} \wedge \dots \wedge dx_{q_{k-1}}$) как определитель матрицы выбранных координат (\lean{Matrix.detRowAlternating}):
+    \begin{equation} \label{eq:basis_alt}
+    \mathrm{basisAlt}_q(v_0, \dots, v_{k-1}) := \det \big(v_i(q_j)\big)_{i,j \in \Fin k}
+    = \sum_{\pi \in S_k} \operatorname{sgn}(\pi) \prod_{i=0}^{k-1} v_{\pi(i)}(q_i).
+    \end{equation}
+\end{enumerate}
+\end{definition}
+
+\begin{remark}[Матричный определитель как альтернатива внешней алгебре]
+Для формализации базисных кососимметрических форм $\mathrm{basisAlt}_q$ был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (\lean{Matrix.detRowAlternating}). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма~\ref{lem:alt_basis}) к свойствам перестановок и определителя в Mathlib4. Такой подход радикально снижает сложность формализации (\emph{proof engineering overhead}) за счет переиспользования готового API для \lean{Matrix.det} и \lean{Equiv.Perm} в Mathlib4 при работе с $n$-мерными формами в ITP.
+\end{remark}
+
+Ограниченность $\mathrm{basisAlt}_q$ следует из неравенства треугольника и оценки $|v_{\pi(i)}(q_i)| \le \|v_{\pi(i)}\|$:
+\[
+|\mathrm{basisAlt}_q(v)| \le \sum_{\pi \in S_k} \prod_{i=0}^{k-1} \|v_{\pi(i)}\| = k! \prod_{i=0}^{k-1} \|v_i\|.
+\]
+
+\begin{lemma}[Разложение кососимметрической формы по стандартному базису] \label{lem:alt_basis}
+(\lean{alternating_basis_expand}, \lean{alternating_eq_sum_basisAlt}).
+Для любой формы $\beta \in \Lambda^k(\R^d)$ и любого кортежа $v = (v_0, \dots, v_{k-1}) \in (\R^d)^k$ справедливы разложения:
+\begin{align}
+\beta(v) &= \sum_{q : \Fin k \to \Fin d} \left(\prod_{r=0}^{k-1} v_r(q_r)\right) \beta(e_{q_0}, \dots, e_{q_{k-1}}), \label{eq:alt_expand_val} \\
+\beta &= \frac{1}{k!} \sum_{q : \Fin k \to \Fin d} \beta(e_{q_0}, \dots, e_{q_{k-1}})\,\mathrm{basisAlt}_q. \label{eq:alt_expand_form}
+\end{align}
+\end{lemma}
+\begin{proof}
+Подставляя разложение $v_r = \sum_{j=0}^{d-1} v_r(j)\,e_j$ в полилинейное отображение $\beta$ и раскрывая суммы (\lean{MultilinearMap.map_sum_finset}, \lean{MultilinearMap.map_smul_univ}), немедленно получаем~\eqref{eq:alt_expand_val}.
+
+Для доказательства~\eqref{eq:alt_expand_form} вычислим правую часть на произвольном $v$ и подставим формулу~\eqref{eq:basis_alt}. Меняя порядок суммирования по $q$ и $\pi \in S_k$, получаем для фиксированной перестановки $\pi$:
+\[
+\sum_{q : \Fin k \to \Fin d} \beta(e_{q_0}, \dots, e_{q_{k-1}})\,\operatorname{sgn}(\pi) \prod_{i=0}^{k-1} v_{\pi(i)}(q_i).
+\]
+Выполним биективную замену индекса суммирования $q' = q \circ \pi^{-1}$ (в Lean~4: \lean{Equiv.arrowCongr}). Тогда $\prod_i v_{\pi(i)}(q_i) = \prod_r v_r(q'_r)$, а по кососимметричности формы $\beta(e_{q_0}, \dots, e_{q_{k-1}}) = \operatorname{sgn}(\pi)\,\beta(e_{q'_0}, \dots, e_{q'_{k-1}})$. Поскольку $\operatorname{sgn}(\pi)^2 = 1$, внутренняя сумма для каждой из $k!$ перестановок $\pi \in S_k$ совпадает с~\eqref{eq:alt_expand_val}, т.~е. равна $\beta(v)$. Сокращая множитель $k!$, получаем~\eqref{eq:alt_expand_form}.
+\end{proof}
+
+\begin{lemma}[Гладкость и локальная естественность обратного образа] \label{lem:local_pullback_naturality}
+(\lean{pullbackForm_contDiffOn}, \lean{extDeriv_pullbackForm}).
+Пусть $U \subseteq \R^d$ --- открытое множество, $A \subseteq \R^m$, $f \in C^\infty(U, \R^m)$ с условием $f(U) \subseteq A$, и $\omega \in C^\infty(A, \Lambda^k(\R^m))$. Тогда:
+\begin{enumerate}
+    \item обратный образ $f^*\omega$ является гладкой $k$-формой на $U$: $f^*\omega \in C^\infty(U, \Lambda^k(\R^d))$ (открытость $A$ здесь не требуется);
+    \item если, кроме того, множество $A$ открыто, то для всех $x \in U$ справедливо тождество естественности:
+    \begin{equation} \label{eq:local_ext_deriv_pullback}
+    d(f^*\omega)(x) = (f^*(d\omega))(x).
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+1. В силу открытости $U$ отображение $x \mapsto Df(x)$ принадлежит $C^\infty(U, \mathcal{L}(\R^d, \R^m))$, а значит, каждая матричная координата $x \mapsto (Df(x) \cdot e_j)_l$ гладкая на $U$. Кроме того, композиция $x \mapsto \omega(f(x))$ принадлежит $C^\infty(U, \Lambda^k(\R^m))$, поэтому для каждого $p : \Fin k \to \Fin m$ скалярная функция $x \mapsto \operatorname{ev}_{(e_{p_0}, \dots, e_{p_{k-1}})}(\omega(f(x)))$ гладкая на $U$. Применяя разложение~\eqref{eq:alt_expand_val} к форме $\omega(f(x))$ на векторах $Df(x) \cdot e_{q_r}$, получаем для каждого $q : \Fin k \to \Fin d$:
+\[
+(f^*\omega)(x)(e_{q_0}, \dots, e_{q_{k-1}})
+= \sum_{p : \Fin k \to \Fin m} \left(\prod_{r=0}^{k-1} (Df(x) \cdot e_{q_r})_{p_r}\right) \omega(f(x))(e_{p_0}, \dots, e_{p_{k-1}}),
+\]
+что является конечной суммой произведений гладких на $U$ функций. Подставляя эти гладкие коэффициенты в разложение~\eqref{eq:alt_expand_form} для $(f^*\omega)(x)$, заключаем, что $f^*\omega \in C^\infty(U, \Lambda^k(\R^d))$.
+
+2. Для любой точки $x \in U$ из открытости $U$ и $A$ и условия $f(x) \in A$ вытекают точечная гладкость $f$ в $x$ (\lean{ContDiffAt}) и дифференцируемость $\omega$ в $f(x)$ (\lean{DifferentiableAt}). Применение локальной теоремы естественности \lean{extDeriv_pullback} из Mathlib4 в точке $x$ немедленно дает~\eqref{eq:local_ext_deriv_pullback}.
+\end{proof}
+
+% ============================================================
+\section{Теорема Стокса на стандартном кубе через дивергенцию}
+% ============================================================
+
+\begin{definition}[Векторное поле дивергенции] \label{def:div_field}
+(\lean{divField}).
+Для $k$-формы $\eta : \R^{k+1} \to \Lambda^k(\R^{k+1})$ определим векторное поле $F = (F_0, \dots, F_k) : \R^{k+1} \to \R^{k+1}$ формулой
+\begin{equation} \label{eq:vector_field_F}
+F_i(x) := (-1)^i\,\eta(x)\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big), \qquad i \in \Fin(k + 1).
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Представление внешнего дифференциала как дивергенции] \label{lem:ext_deriv_as_div}
+(\lean{extDeriv_eq_div}).
+Пусть $U \subseteq \R^{k+1}$ --- открытое множество и $\eta \in C^\infty(U, \Lambda^k(\R^{k+1}))$. Тогда $F \in C^\infty(U, \R^{k+1})$ и для всех $x \in U$ справедливо тождество
+\begin{equation} \label{eq:ext_deriv_div}
+(d\eta)(x)(e_0, \dots, e_k) = \sum_{i=0}^{k} \frac{\partial F_i}{\partial x_i}(x) = \divop F(x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Для фиксированного $i \in \Fin(k + 1)$ положим $L_i := (-1)^i \operatorname{ev}_{(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)})} \in \mathcal{L}(\Lambda^k(\R^{k+1}), \R)$. Тогда $F_i = L_i \circ \eta \in C^\infty(U, \R)$, и по правилу дифференцирования композиции с непрерывным линейным оператором в каждой точке $x \in U$:
+\[
+\frac{\partial F_i}{\partial x_i}(x) = DF_i(x) \cdot e_i = L_i\big(D\eta(x) \cdot e_i\big)
+= (-1)^i \big(D\eta(x) \cdot e_i\big)\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big).
+\]
+Суммирование по $i \in \Fin(k + 1)$ в точности совпадает с формулой~\eqref{eq:ext_deriv} при $v_r = e_r$.
+\end{proof}
+
+\begin{theorem}[Теорема Стокса на стандартном кубе $I^{k+1}$] \label{thm:stokes_std_cube}
+(\lean{stokes_std_cube}).
+Пусть $U \subseteq \R^{k+1}$ --- открытая окрестность единичного куба $I^{k+1} = [0, 1]^{k+1}$, и $\eta \in C^\infty(U, \Lambda^k(\R^{k+1}))$. Тогда
+\begin{equation} \label{eq:stokes_std_cube}
+\int_{I^{k+1}} (d\eta)(x)(e_0, \dots, e_k)\,dx
+= \sum_{i=0}^{k} (-1)^i \int_{I^k} \Big(\eta(\iota_{i,\mathrm{true}}(t)) - \eta(\iota_{i,\mathrm{false}}(t))\Big)\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big)\,dt.
+\end{equation}
+\end{theorem}
+\begin{proof}
+По Лемме~\ref{lem:ext_deriv_as_div} поле $F$ бесконечно дифференцируемо на открытой окрестности $U \supseteq I^{k+1}$. В частности, каждая компонента $F_i$ непрерывна на компактном кубе $I^{k+1}$, дифференцируема во всех внутренних точках $(0, 1)^{k+1}$, а дивергенция $\divop F = \sum_i \partial F_i / \partial x_i$ непрерывна (следовательно, интегрируема) на $I^{k+1}$. Применяя теорему о дивергенции на параллелепипеде из Mathlib4 (\lean{MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable'} с пустым исключительным множеством $\emptyset$) к полю $F$ на $[0, 1]^{k+1}$, получаем
+\[
+\int_{I^{k+1}} \divop F(x)\,dx = \sum_{i=0}^{k} \left( \int_{I^k} F_i(\iota_{i,\mathrm{true}}(t))\,dt - \int_{I^k} F_i(\iota_{i,\mathrm{false}}(t))\,dt \right).
+\]
+Подставляя определение~\eqref{eq:vector_field_F}, вынося константу $(-1)^i$ из-под интеграла и объединяя разность двух интегралов от непрерывных на компакте $I^k$ функций (при помощи Леммы~\ref{lem:face_basic} и \lean{evalAltCLM}), приходим к~\eqref{eq:stokes_std_cube}.
+\end{proof}
+
+% ============================================================
+\section{Сингулярные кубы, цепи, тождество $\partial^2 = 0$ и теорема Стокса}
+% ============================================================
+
+\begin{definition}[Дифференцируемый сингулярный куб, грани и интеграл] \label{def:singular_cube}
+(\lean{SmoothSingularCube}, \lean{singularFace}, \lean{integrateCube}).
+Пусть $A \subseteq \R^m$. \emph{Дифференцируемым сингулярным $n$-мерным кубом} в $A$ называется отображение $\sigma : \R^n \to \R^m$, для которого существует открытая окрестность $U \subseteq \R^n$ куба $I^n$ с условиями $\sigma \in C^\infty(U, \R^m)$ и $\sigma(U) \subseteq A$. Множество таких кубов обозначим через $\mathcal{Q}_n(A)$.
+
+Для $\sigma \in \mathcal{Q}_{k+1}(A)$, $i \in \Fin(k + 1)$ и $\varepsilon \in \{\mathrm{false}, \mathrm{true}\}$ определим \emph{$(i, \varepsilon)$-грань} $\sigma_{(i,\varepsilon)} := \sigma \circ \iota_{i,\varepsilon} \in \mathcal{Q}_k(A)$; ее открытой окрестностью гладкости служит $\iota_{i,\varepsilon}^{-1}(U)$ в силу Леммы~\ref{lem:face_basic}.
+
+\emph{Интегралом} $n$-формы $\omega : \R^m \to \Lambda^n(\R^m)$ по кубу $\sigma \in \mathcal{Q}_n(A)$ называется число
+\begin{equation} \label{eq:cube_integral}
+\int_{\sigma} \omega := \int_{I^n} (\sigma^*\omega)(x)(e_0, \dots, e_{n-1})\,dx.
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Нулевая мера границы единичного куба] \label{lem:open_cube_ae}
+(\lean{openUnitCube_ae_eq_unitCube}).
+Множества $(0, 1)^n$ и $[0, 1]^n$ совпадают почти всюду относительно меры Лебега $\mu$ на $\R^n$: $\mu(I^n \setminus \mathring{I}^n) = 0$.
+\end{lemma}
+\begin{proof}
+Каждая точка $x \in I^n \setminus \mathring{I}^n$ имеет хотя бы одну координату $x_i \in \{0, 1\}$, поэтому разность $I^n \setminus \mathring{I}^n$ покрывается конечным объединением $n$ декартовых произведений $\bigcup_{i \in \Fin n} B_i$, где в $i$-м сомножителе $B_i$ стоит конечное множество $\{0, 1\}$, а в остальных --- $[0, 1]$. Поскольку одномерная мера Лебега конечного множества $\{0, 1\}$ равна нулю, по формуле меры произведения (\lean{Measure.pi_pi}) имеем $\mu(B_i) = 0$ для всех $i$, а значит, $\mu(I^n \setminus \mathring{I}^n) = 0$.
+\end{proof}
+
+\begin{lemma}[Локальное совпадение интегралов по кубам] \label{lem:cube_congr}
+(\lean{integrateCube_congr}).
+Если два куба $\sigma_1, \sigma_2 \in \mathcal{Q}_k(A)$ совпадают на некотором открытом множестве $V \supseteq (0, 1)^k$, то для любой $k$-формы $\omega$ выполняется $\int_{\sigma_1} \omega = \int_{\sigma_2} \omega$.
+\end{lemma}
+\begin{proof}
+По Лемме~\ref{lem:open_cube_ae} оба интеграла по $I^k$ равны интегралам по $(0, 1)^k$. В каждой точке $x \in (0, 1)^k \subseteq V$ множество $V$ является окрестностью $x$, на которой $\sigma_1 = \sigma_2$; следовательно, $\sigma_1(x) = \sigma_2(x)$ и $D\sigma_1(x) = D\sigma_2(x)$ (\lean{Filter.EventuallyEq.fderiv_eq}), поэтому подынтегральные функции тождественно совпадают на $(0, 1)^k$.
+\end{proof}
+
+\begin{lemma}[Согласование граней (Face Matching)] \label{lem:face_matching}
+(\lean{face_matching}).
+Пусть $\sigma \in \mathcal{Q}_{k+1}(A)$ и $\omega : \R^m \to \Lambda^k(\R^m)$. Тогда для любых $i \in \Fin(k + 1)$, $\varepsilon \in \{\mathrm{false}, \mathrm{true}\}$ и $t \in I^k$ выполняется
+\begin{equation} \label{eq:face_matching}
+(\sigma^*\omega)(\iota_{i,\varepsilon}(t))\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big)
+= \big((\sigma_{(i,\varepsilon)})^*\omega\big)(t)(e_0, \dots, e_{k-1}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+По Лемме~\ref{lem:face_basic} точка $\iota_{i,\varepsilon}(t) \in I^{k+1}$ лежит в открытой окрестности гладкости $U$ куба $\sigma$, а $\iota_{i,\varepsilon}$ дифференцируемо на $\R^k$. По правилу дифференцирования сложной функции и Лемме~\ref{lem:fderiv_face} для каждого $j \in \Fin k$ имеем:
+\[
+D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t) \cdot e_j
+= D\sigma(\iota_{i,\varepsilon}(t)) \cdot \big(D\iota_{i,\varepsilon}(t) \cdot e_j\big)
+= D\sigma(\iota_{i,\varepsilon}(t)) \cdot e_{\delta_i(j)}.
+\]
+Подстановка в определение обратного образа~\eqref{eq:pullback} дает~\eqref{eq:face_matching}.
+\end{proof}
+
+\begin{definition}[Сингулярная цепь, оператор границы и интеграл по цепи] \label{def:singular_chain}
+(\lean{SingularChain}, \lean{boundaryCube}, \lean{boundary}, \lean{integrateChain}, \lean{integrateChainHom}).
+\emph{Сингулярной $n$-мерной цепью} в $A$ называется элемент свободной абелевой группы $C_n(A) := \Z[\mathcal{Q}_n(A)]$ (в Lean~4: \lean{Finsupp (SmoothSingularCube n m A) Int}), т.~е. конечная формальная линейная комбинация $\sum_r a_r \sigma_r$ с $a_r \in \Z$, $\sigma_r \in \mathcal{Q}_n(A)$.
+
+\emph{Границей} одного куба $\sigma \in \mathcal{Q}_{k+1}(A)$ называется цепь
+\begin{equation} \label{eq:boundary_def}
+\partial \sigma := \sum_{i=0}^{k} (-1)^i \big(\sigma_{(i,\mathrm{true})} - \sigma_{(i,\mathrm{false})}\big) \in C_k(A).
+\end{equation}
+Оператор границы $\partial : C_{k+1}(A) \to C_k(A)$ и интеграл $\int_c \omega := \sum_r a_r \int_{\sigma_r} \omega$ определяются продолжением на цепи как гомоморфизмы абелевых групп (\lean{Finsupp.liftAddHom}, \lean{integrateChainHom}). В частности, в модуле \lean{Chain} доказан полный набор тождеств линейности:
+\[
+\int_0 \omega = 0, \quad
+\int_{c_1 \pm c_2} \omega = \int_{c_1} \omega \pm \int_{c_2} \omega, \quad
+\int_{a \cdot c} \omega = a \int_c \omega \quad (a \in \Z),
+\]
+а также формула разложения интеграла по границе куба (\lean{integrateChain_boundaryCube}):
+\begin{equation} \label{eq:integrate_boundary_cube}
+\int_{\partial \sigma} \omega = \sum_{i=0}^{k} (-1)^i \left( \int_{\sigma_{(i,\mathrm{true})}} \omega - \int_{\sigma_{(i,\mathrm{false})}} \omega \right).
+\end{equation}
+\end{definition}
+
+\begin{remark}[Совпадение знаков со Спиваком]
+В 1-индексации М.~Спивака~\cite[гл.~4, с.~117]{spivak} используется номер $i_{\mathrm{Sp}} = i + 1 \in \{1, \dots, k + 1\}$ и числовой флаг $\alpha \in \{0, 1\}$, так что коэффициент равен $(-1)^{i_{\mathrm{Sp}} + \alpha} = (-1)^{i + 1 + \alpha}$: при $\alpha = 1$ ($\mathrm{true}$) знак равен $(-1)^i$, а при $\alpha = 0$ ($\mathrm{false}$) --- равен $-(-1)^i$. Таким образом, формула~\eqref{eq:boundary_def} знаково совпадает с определением Спивака.
+\end{remark}
+
+\begin{theorem}[Тождество границы от границы] \label{thm:boundary_sq}
+(\lean{boundary_boundaryCube}, \lean{boundary_boundary}).
+Для любой сингулярной $(k + 2)$-мерной цепи $c \in C_{k+2}(A)$ выполняется $\partial(\partial c) = 0$.
+\end{theorem}
+\begin{proof}
+Индукцией по конечной поддержке (\lean{Finsupp.induction_linear}) достаточно доказать равенство для одного куба $\sigma \in \mathcal{Q}_{k+2}(A)$. Повторное раскрытие~\eqref{eq:boundary_def} дает $\partial(\partial\sigma) = \sum_{i \in \Fin(k+2)} \sum_{j \in \Fin(k+1)} T(i, j)$, где
+\[
+T(i, j) := (-1)^{i + j}\Big[\big((\sigma_{(i,\mathrm{true})})_{(j,\mathrm{true})} - (\sigma_{(i,\mathrm{true})})_{(j,\mathrm{false})}\big) - \big((\sigma_{(i,\mathrm{false})})_{(j,\mathrm{true})} - (\sigma_{(i,\mathrm{false})})_{(j,\mathrm{false})}\big)\Big].
+\]
+В силу Леммы~\ref{lem:cubical_identity} для любых $a, b \in \Fin(k + 1)$ с $a \le b$ и любых $\varepsilon, \delta$ выполняется $(\sigma_{(b+1,\delta)})_{(a,\varepsilon)} = (\sigma_{(a,\varepsilon)})_{(b,\delta)}$ (\lean{singularFace_singularFace}). Учитывая алгебраическое тождество $(X - Y) - (Z - W) = (X - Z) - (Y - W)$ и противоположность знаков $(-1)^{(b+1)+a} = -(-1)^{a+b}$, получаем $T(b.\mathrm{succ}, a) + T(a.\mathrm{castSucc}, b) = 0$.
+
+Разобьем множество пар $\Fin(k + 2) \times \Fin(k + 1)$ на два непересекающихся подмножества: $S_{<} = \{(i, j) \mid j < i\}$ и $S_{\ge} = \{(i, j) \mid i \le j\}$. Отображение $(i, j) \mapsto (j.\mathrm{succ}, i)$ задает биекцию $S_{\ge} \xrightarrow{\sim} S_{<}$, переводящую каждое слагаемое $T(i, j)$ в $-T(i, j)$. Следовательно, суммы по $S_{<}$ и $S_{\ge}$ взаимно уничтожаются.
+\end{proof}
+
+\begin{theorem}[Теорема Стокса для сингулярных кубов и цепей] \label{thm:stokes_chains}
+(\lean{stokes_cube}, \lean{stokes_cube_sum}, \lean{stokes_chains}).
+Пусть $A \subseteq \R^m$ --- открытое множество и $\omega \in C^\infty(A, \Lambda^k(\R^m))$.
+\begin{enumerate}
+    \item Для любого сингулярного куба $\sigma \in \mathcal{Q}_{k+1}(A)$ выполняется
+    \begin{equation} \label{eq:stokes_cube}
+    \int_{\sigma} d\omega = \int_{\partial \sigma} \omega
+    = \sum_{i=0}^{k} (-1)^i \left( \int_{\sigma_{(i,\mathrm{true})}} \omega - \int_{\sigma_{(i,\mathrm{false})}} \omega \right).
+    \end{equation}
+    \item Для любой сингулярной цепи $c \in C_{k+1}(A)$ выполняется
+    \begin{equation} \label{eq:stokes_chains}
+    \int_{c} d\omega = \int_{\partial c} \omega.
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+1. Пусть $U \supseteq I^{k+1}$ --- открытая окрестность гладкости для $\sigma$ с $\sigma(U) \subseteq A$. По Лемме~\ref{lem:local_pullback_naturality} форма $\eta := \sigma^*\omega$ принадлежит $C^\infty(U, \Lambda^k(\R^{k+1}))$, причем на всем $U$ (и, в частности, на $I^{k+1}$) выполнено $\sigma^*(d\omega) = d\eta$. Применяя последовательно определение~\eqref{eq:cube_integral}, Теорему~\ref{thm:stokes_std_cube} к форме $\eta$, интегрируемость непрерывных граничных слагаемых (по Лемме~\ref{lem:face_basic}), Лемму~\ref{lem:face_matching} и формулу~\eqref{eq:integrate_boundary_cube}, получаем:
+\begin{align*}
+\int_{\sigma} d\omega
+&= \int_{I^{k+1}} (\sigma^*(d\omega))(x)(e_0, \dots, e_k)\,dx
+= \int_{I^{k+1}} (d\eta)(x)(e_0, \dots, e_k)\,dx \\
+&= \sum_{i=0}^{k} (-1)^i \int_{I^k} \Big(\eta(\iota_{i,\mathrm{true}}(t)) - \eta(\iota_{i,\mathrm{false}}(t))\Big)\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big)\,dt \\
+&= \sum_{i=0}^{k} (-1)^i \left( \int_{\sigma_{(i,\mathrm{true})}} \omega - \int_{\sigma_{(i,\mathrm{false})}} \omega \right)
+= \int_{\partial \sigma} \omega.
+\end{align*}
+
+2. Индукцией по конечной поддержке цепи $c \in C_{k+1}(A)$ (\lean{Finsupp.induction_linear}) с использованием линейности оператора $\partial$ и интеграла по цепям (Определение~\ref{def:singular_chain}) равенство~\eqref{eq:stokes_cube} переносится на произвольную цепь $c$.
+\end{proof}
+
+% ============================================================
+\section{Замена переменных, обращение ориентации и формулы в $\R^2, \R^3$}
+% ============================================================
+
+\begin{lemma}[Действие линейного оператора на форму старшей степени] \label{lem:alt_det}
+(\lean{alternating_comp_linearMap_det}).
+Для любой $n$-формы $\alpha \in \Lambda^n(\R^n)$ и любого линейного оператора $L : \R^n \to \R^n$ выполняется
+\begin{equation} \label{eq:alt_det}
+\alpha(Le_0, \dots, Le_{n-1}) = \det(L)\,\alpha(e_0, \dots, e_{n-1}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Применим разложение~\eqref{eq:alt_expand_val} к векторам $v_j = Le_j$. Если отображение $q : \Fin n \to \Fin n$ не инъективно, то среди векторов $e_{q_0}, \dots, e_{q_{n-1}}$ есть совпадающие, и по кососимметричности $\alpha(e_{q_0}, \dots, e_{q_{n-1}}) = 0$. Значит, суммирование ограничивается множеством биекций $\pi \in S_n$. Для каждой $\pi \in S_n$ имеем $\alpha(e_{\pi(0)}, \dots, e_{\pi(n-1)}) = \operatorname{sgn}(\pi)\,\alpha(e_0, \dots, e_{n-1})$, откуда
+\[
+\alpha(Le_0, \dots, Le_{n-1})
+= \left( \sum_{\pi \in S_n} \operatorname{sgn}(\pi) \prod_{j=0}^{n-1} (Le_j)_{\pi(j)} \right) \alpha(e_0, \dots, e_{n-1})
+= \det(L)\,\alpha(e_0, \dots, e_{n-1}),
+\]
+поскольку матрица оператора $L$ в стандартном базисе имеет элементы $M_{ij} = (Le_j)_i$.
+\end{proof}
+
+\begin{proposition}[Переход от интеграла по области к сингулярному кубу] \label{prop:domain_to_cube}
+(\lean{integral_domain_eq_integrateCube}).
+Пусть $A, D \subseteq \R^n$, $s \in \{1, -1\}$ и $\sigma \in \mathcal{Q}_n(A)$, причем:
+\begin{enumerate}
+    \item $\mu(D \setminus D^\circ) = 0$;
+    \item $\sigma$ биективно отображает открытый куб $(0, 1)^n$ на внутренность $D^\circ$;
+    \item $s \cdot \det D\sigma(x) \ge 0$ для всех $x \in (0, 1)^n$ (т.\,е.\ $\det D\sigma(x) \ge 0$ при $s = 1$ и $\det D\sigma(x) \le 0$ при $s = -1$).
+\end{enumerate}
+Тогда для любой $n$-формы $\omega : \R^n \to \Lambda^n(\R^n)$ выполняется равенство
+\begin{equation} \label{eq:domain_to_cube}
+\int_{D} \omega(y)(e_0, \dots, e_{n-1})\,dy = s \int_{\sigma} \omega.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Из $D^\circ \subseteq D$ и $\mu(D \setminus D^\circ) = 0$ следует $D =^{\text{п.в.}} D^\circ = \sigma((0, 1)^n)$. В каждой точке $x \in (0, 1)^n$ куб $\sigma$ дифференцируем (так как $(0, 1)^n \subset I^n \subseteq U$). Применяя формулу замены переменных для интеграла Бохнера из Mathlib4 (\lean{MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul}), Лемму~\ref{lem:open_cube_ae}, равенство $|\det D\sigma(x)| = s \cdot \det D\sigma(x)$ и Лемму~\ref{lem:alt_det}, получаем:
+\begin{align*}
+\int_{D} \omega(y)(e_0, \dots, e_{n-1})\,dy
+&= \int_{\sigma((0,1)^n)} \omega(y)(e_0, \dots, e_{n-1})\,dy \\
+&= \int_{(0,1)^n} |\det D\sigma(x)|\,\omega(\sigma(x))(e_0, \dots, e_{n-1})\,dx \\
+&= s \int_{(0,1)^n} \det D\sigma(x)\,\omega(\sigma(x))(e_0, \dots, e_{n-1})\,dx \\
+&= s \int_{(0,1)^n} (\sigma^*\omega)(x)(e_0, \dots, e_{n-1})\,dx
+= s \int_{I^n} (\sigma^*\omega)(x)(e_0, \dots, e_{n-1})\,dx
+= s \int_{\sigma} \omega.
+\end{align*}
+\end{proof}
+
+\begin{remark}
+В формулировке Предложения~\ref{prop:domain_to_cube} в Lean~4 опущены избыточные гипотезы (открытость $A$, включение $D \subseteq A$, измеримость $D$ и непрерывность $\omega$): условие $\mu(D \setminus D^\circ) = 0$ уже обеспечивает равенство множеств почти всюду, гладкость $\sigma$ на окрестности $I^n$ заложена в структуре \lean{SmoothSingularCube}, а формула замены переменных в Mathlib4 справедлива без априорной интегрируемости (при неинтегрируемости обе части равны $0$ по соглашению интеграла Бохнера).
+\end{remark}
+
+\begin{proposition}[Смена знака при обращении ориентации куба] \label{prop:reverse_cube}
+(\lean{reverseCoord}, \lean{reverseCube}, \lean{integrateCube_reverse}).
+Для $i \in \Fin k$ определим отражение $i$-й координаты $R_i : \R^k \to \R^k$ формулой $(R_i(t))_i = 1 - t_i$ и $(R_i(t))_j = t_j$ при $j \ne i$. Для любого куба $\sigma \in \mathcal{Q}_k(A)$ композиция $\sigma \circ R_i$ принадлежит $\mathcal{Q}_k(A)$ (\lean{reverseCube}), и для любой $k$-формы $\omega$ справедливо равенство
+\begin{equation} \label{eq:integrate_reverse}
+\int_{\sigma \circ R_i} \omega = -\int_{\sigma} \omega.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Отражение $R_i$ является инволютивной биекцией $I^k \to I^k$ с постоянной производной Фреше $DR_i(t) = L_i$, матрица которой в стандартном базисе диагональна с $-1$ на $i$-м месте и $1$ на остальных, откуда $\det L_i = -1$ и $|\det L_i| = 1$. По формуле замены переменных на $I^k$ имеем $\int_\sigma \omega = \int_{I^k} (\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})\,dt$. С другой стороны, по правилу дифференцирования сложной функции $D(\sigma \circ R_i)(t) \cdot e_j = \pm D\sigma(R_i(t)) \cdot e_j$ со знаком минус ровно при $j = i$. По полилинейности формы $\omega(\sigma(R_i(t)))$ это дает $((\sigma \circ R_i)^*\omega)(t)(e_0, \dots, e_{k-1}) = -(\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})$ для всех $t \in I^k$, что после интегрирования по $I^k$ приводит к~\eqref{eq:integrate_reverse}.
+\end{proof}
+
+\begin{proposition}[Координатные формулы и конструкторы форм в $\R^2$ и $\R^3$] \label{prop:dim2_dim3}
+(\lean{extDeriv_dim2}, \lean{extDeriv_dim3}, \lean{mkForm1_dim2}, \lean{mkForm2_dim3}, \lean{extDeriv_mkForm1_dim2}, \lean{extDeriv_mkForm2_dim3}, \lean{mkForm1_dim2_contDiffOn}, \lean{mkForm2_dim3_contDiffOn}).
+\begin{enumerate}
+    \item Пусть $A \subseteq \R^2$ открыто. Для любой гладкой $1$-формы $\eta \in C^\infty(A, \Lambda^1(\R^2))$ и любой $x \in A$:
+    \[
+    (d\eta)(x)(e_0, e_1) = \frac{\partial}{\partial x_0}\big(\eta(x)(e_1)\big) - \frac{\partial}{\partial x_1}\big(\eta(x)(e_0)\big).
+    \]
+    В частности, для $P, Q \in C^\infty(A, \R)$ конструктор $\eta := \text{\lean{mkForm1_dim2}}\,P\,Q = P\,\mathrm{basisAlt}_{[0]} + Q\,\mathrm{basisAlt}_{[1]}$ задает гладкую на $A$ $1$-форму $\eta(x)(v) = P(x)v_0 + Q(x)v_1$ с внешним дифференциалом
+    \[
+    (d\eta)(x)(e_0, e_1) = \frac{\partial Q}{\partial x_0}(x) - \frac{\partial P}{\partial x_1}(x).
+    \]
+    \item Пусть $A \subseteq \R^3$ открыто. Для любой гладкой $2$-формы $\omega \in C^\infty(A, \Lambda^2(\R^3))$ и любой $x \in A$:
+    \[
+    (d\omega)(x)(e_0, e_1, e_2)
+    = \frac{\partial}{\partial x_0}\big(\omega(x)(e_1, e_2)\big)
+- \frac{\partial}{\partial x_1}\big(\omega(x)(e_0, e_2)\big)
+    + \frac{\partial}{\partial x_2}\big(\omega(x)(e_0, e_1)\big).
+    \]
+    В частности, для $P, Q, R \in C^\infty(A, \R)$ конструктор $\omega := \text{\lean{mkForm2_dim3}}\,P\,Q\,R = P\,\mathrm{basisAlt}_{[1,2]} + Q\,\mathrm{basisAlt}_{[2,0]} + R\,\mathrm{basisAlt}_{[0,1]}$ задает гладкую на $A$ $2$-форму
+    \[
+    \omega(x)(u, v) = P(x)(u_1 v_2 - u_2 v_1) + Q(x)(u_2 v_0 - u_0 v_2) + R(x)(u_0 v_1 - u_1 v_0)
+    \]
+    с внешним дифференциалом
+    \[
+    (d\omega)(x)(e_0, e_1, e_2) = \frac{\partial P}{\partial x_0}(x) + \frac{\partial Q}{\partial x_1}(x) + \frac{\partial R}{\partial x_2}(x).
+    \]
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Общие координатные формулы являются прямыми частными случаями Леммы~\ref{lem:ext_deriv_as_div} при $k = 1$ и $k = 2$ (с раскрытием сумм по $\Fin 2$ и $\Fin 3$ и использованием $D(-g) = -Dg$). Для конструкторов \lean{mkForm1_dim2} и \lean{mkForm2_dim3} гладкость следует из постоянства базисных форм $\mathrm{basisAlt}_q$, а значения на парах базисных векторов вычисляются непосредственно по формуле определителя~\eqref{eq:basis_alt} (в $\R^3$ на паре $(e_0, e_2)$ форма $Q\,\mathrm{basisAlt}_{[2,0]}$ дает $-Q$, что с учетом знака минус перед второй производной дает $+\partial Q / \partial x_1$).
+\end{proof}
+
+% ============================================================
+\section{Связанные работы и выводы}
+% ============================================================
+
+Существующие подходы к формализации теоремы Стокса (в частности, в проекте \lean{lean-stokes-theorem}) часто опираются на теорию гладких многообразий с краем (manifolds with boundary) и многообразий с углами (manifolds with corners) \cite{mathlib4}. Применение такого аппарата к симплициальным триангуляциям (где углы неизбежны) приводит к комбинаторному взрыву при построении атласов и карт. В свою очередь, встроенная в Mathlib4 теорема о дивергенции на гиперкубе (\lean{MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable'}) работает непосредственно на параллелепипедах и сама по себе не предоставляет ни согласованного разбиения на кусочно-гладкие области с общими гранями, ни оператора границы с тождеством $\partial^2 = 0$, ни переноса форм вдоль произвольных гладких параметризаций. Наш выбор алгебро-топологического подхода на основе сингулярных кубов по М.~Спиваку \cite{spivak} локализует всю геометрическую сложность в свободных абелевых группах цепей, оставляя анализу лишь интегрирование по стандартному кубу $[0,1]^n$.
+
+Разработанная библиотека предоставляет полное (без \lean{sorry}), машинно-верифицированное доказательство теоремы Стокса для сингулярных цепей, опирающееся исключительно на стандартные аксиомы Lean~4 (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}) и Mathlib4. Она уже интегрирована и применена в проекте \lean{hyperbolic-schlafli-lean} для формализации аналитического подхода И.~Х.~Сабитова при доказательстве гиперболической формулы Шлефли, предоставляя готовый API для сведения объемных интегралов к контурным.
+
+% ============================================================
+\section{Подключение библиотеки в сторонние проекты Lean~4}
+% ============================================================
+
+Чтобы использовать библиотеку в другом проекте Lean~4 (на той же версии тулчейна), достаточно добавить зависимость в \lean{lakefile.toml} (локальный путь или Git-репозиторий) и импортировать корневой модуль \lean{import SingularStokes}. Типовой сценарий применения для интегральной формулы на области $D \subset \R^n$ состоит из четырех шагов:
+\begin{enumerate}
+    \item построить гладкую дифференциальную форму с помощью \lean{mkForm1_dim2} или \lean{mkForm2_dim3} и получить ее внешний дифференциал через \lean{extDeriv_mkForm1_dim2} / \lean{extDeriv_mkForm2_dim3};
+    \item задать параметризацию области $D$ в виде куба $\sigma : \text{\lean{SmoothSingularCube}}\,n\,n\,A$ и перейти от интеграла по $D$ к $\int_\sigma d\omega$ через \lean{integral_domain_eq_integrateCube};
+    \item свести объемный интеграл к сумме интегралов по граням через \lean{stokes_cube_sum} (для одного куба) или \lean{stokes_chains} (для разбиения на цепь);
+    \item сократить совпадающие или противоположно ориентированные внутренние грани с помощью \lean{integrateCube_congr} и \lean{integrateCube_reverse}.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{spivak}
+М.~Спивак. \emph{Математический анализ на многообразиях}. --- М.: Мир, 1968.
+\bibitem{mathlib4}
+The mathlib Community. \emph{Mathlib4: The Lean~4 Mathematical Library}, \url{https://github.com/leanprover-community/mathlib4}.
+\end{thebibliography}
+
+\end{document}

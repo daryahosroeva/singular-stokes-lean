@@ -54,10 +54,10 @@
 \toprule
 \textbf{Модуль Lean 4} & \textbf{Основные определения и теоремы} \\
 \midrule
-\lean{SingularStokes.StandardCube} & Единичный куб $I^n$, открытый куб $(0, 1)^n$, вложения граней $\iota_{i,\varepsilon}$, дифференциал $D\iota_{i,\varepsilon}$ и кубическое тождество композиции граней. \\
+\lean{SingularStokes.StandardCube} & Единичный куб $I^n$, вложения граней $\iota_{i,\varepsilon}$, дифференциал $D\iota_{i,\varepsilon}$ и кубическое тождество композиции граней. \\
 \lean{SingularStokes.Pullback} & Дифференциальные формы \lean{DiffForm}, базисные формы \lean{basisAlt}, обратный образ $f^*\omega$, гладкость и локальная естественность $d(f^*\omega) = f^*(d\omega)$. \\
 \lean{SingularStokes.BoxStokes} & Векторное поле \lean{divField}, представление $d\eta$ как дивергенции и теорема Стокса на стандартном кубе $I^{k+1}$. \\
-\lean{SingularStokes.SingularCube} & Сингулярные кубы \lean{SmoothSingularCube}, грани, интеграл по кубу, локальное совпадение интегралов и согласование граней. \\
+\lean{SingularStokes.SingularCube} & Открытый куб $(0, 1)^n$, сингулярные кубы \lean{SmoothSingularCube}, грани, интеграл по кубу, локальное совпадение интегралов и согласование граней. \\
 \lean{SingularStokes.Chain} & Сингулярные цепи \lean{SingularChain}, оператор границы $\partial$, полный API линейности интеграла по цепям и тождество $\partial^2 = 0$. \\
 \lean{SingularStokes.Stokes} & Теорема Стокса для сингулярного куба (\lean{stokes_cube}, \lean{stokes_cube_sum}) и произвольной сингулярной цепи (\lean{stokes_chains}). \\
 \lean{SingularStokes.ChangeOfVariables} & Связь интеграла по области $D \subseteq \R^n$ с интегралом по кубу (\lean{integral_domain_eq_integrateCube}) и смена знака при отражении координаты (\lean{integrateCube_reverse}). \\
@@ -139,13 +139,6 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
 \end{itemize}
 \end{proof}
 
-\begin{lemma}[Нулевая мера границы единичного куба] \label{lem:open_cube_ae}
-(\lean{openUnitCube_ae_eq_unitCube}).
-Множества $(0, 1)^n$ и $[0, 1]^n$ совпадают почти всюду относительно меры Лебега $\mu$ на $\R^n$: $\mu(I^n \setminus \mathring{I}^n) = 0$.
-\end{lemma}
-\begin{proof}
-Каждая точка $x \in I^n \setminus \mathring{I}^n$ имеет хотя бы одну координату $x_i \in \{0, 1\}$, поэтому разность $I^n \setminus \mathring{I}^n$ покрывается конечным объединением $n$ декартовых произведений $\bigcup_{i \in \Fin n} B_i$, где в $i$-м сомножителе $B_i$ стоит конечное множество $\{0, 1\}$, а в остальных --- $[0, 1]$. Поскольку одномерная мера Лебега конечного множества $\{0, 1\}$ равна нулю, по формуле меры произведения (\lean{Measure.pi_pi}) имеем $\mu(B_i) = 0$ для всех $i$, а значит, $\mu(I^n \setminus \mathring{I}^n) = 0$.
-\end{proof}
 
 % ============================================================
 \section{Дифференциальные формы, базисное разложение и обратный образ}
@@ -180,7 +173,7 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
 \end{definition}
 
 \begin{remark}[Матричный определитель как альтернатива внешней алгебре]
-Для формализации базисных кососимметрических форм $\mathrm{basisAlt}_q$ был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (\lean{Matrix.detRowAlternating}). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма~\ref{lem:alt_basis}) к свойствам перестановок и определителя в Mathlib4. Такой подход радикально снижает сложность формализации (\emph{proof engineering overhead}) за счёт переиспользования готового API для \lean{Matrix.det} и \lean{Equiv.Perm} в Mathlib4 при работе с $n$-мерными формами в ITP.
+Для формализации базисных кососимметрических форм $\mathrm{basisAlt}_q$ был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (\lean{Matrix.detRowAlternating}). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма~\ref{lem:alt_basis}) к свойствам перестановок и определителя в Mathlib4. Такой подход радикально снижает сложность формализации (\emph{proof engineering overhead}) за счет переиспользования готового API для \lean{Matrix.det} и \lean{Equiv.Perm} в Mathlib4 при работе с $n$-мерными формами в ITP.
 \end{remark}
 
 Ограниченность $\mathrm{basisAlt}_q$ следует из неравенства треугольника и оценки $|v_{\pi(i)}(q_i)| \le \|v_{\pi(i)}\|$:
@@ -288,6 +281,14 @@ F_i(x) := (-1)^i\,\eta(x)\big(e_{\delta_i(0)}, \dots, e_{\delta_i(k-1)}\big), \q
 \end{equation}
 \end{definition}
 
+\begin{lemma}[Нулевая мера границы единичного куба] \label{lem:open_cube_ae}
+(\lean{openUnitCube_ae_eq_unitCube}).
+Множества $(0, 1)^n$ и $[0, 1]^n$ совпадают почти всюду относительно меры Лебега $\mu$ на $\R^n$: $\mu(I^n \setminus \mathring{I}^n) = 0$.
+\end{lemma}
+\begin{proof}
+Каждая точка $x \in I^n \setminus \mathring{I}^n$ имеет хотя бы одну координату $x_i \in \{0, 1\}$, поэтому разность $I^n \setminus \mathring{I}^n$ покрывается конечным объединением $n$ декартовых произведений $\bigcup_{i \in \Fin n} B_i$, где в $i$-м сомножителе $B_i$ стоит конечное множество $\{0, 1\}$, а в остальных --- $[0, 1]$. Поскольку одномерная мера Лебега конечного множества $\{0, 1\}$ равна нулю, по формуле меры произведения (\lean{Measure.pi_pi}) имеем $\mu(B_i) = 0$ для всех $i$, а значит, $\mu(I^n \setminus \mathring{I}^n) = 0$.
+\end{proof}
+
 \begin{lemma}[Локальное совпадение интегралов по кубам] \label{lem:cube_congr}
 (\lean{integrateCube_congr}).
 Если два куба $\sigma_1, \sigma_2 \in \mathcal{Q}_k(A)$ совпадают на некотором открытом множестве $V \supseteq (0, 1)^k$, то для любой $k$-формы $\omega$ выполняется $\int_{\sigma_1} \omega = \int_{\sigma_2} \omega$.
@@ -316,7 +317,7 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 
 \begin{definition}[Сингулярная цепь, оператор границы и интеграл по цепи] \label{def:singular_chain}
 (\lean{SingularChain}, \lean{boundaryCube}, \lean{boundary}, \lean{integrateChain}, \lean{integrateChainHom}).
-\emph{Сингулярной $n$-мерной цепью} в $A$ называется элемент свободной абелевой группы $C_n(A) := \Z[\mathcal{Q}_n(A)]$ (в Lean~4: \lean{SmoothSingularCube n m A ->0 Int}), т.~е. конечная формальная линейная комбинация $\sum_r a_r \sigma_r$ с $a_r \in \Z$, $\sigma_r \in \mathcal{Q}_n(A)$.
+\emph{Сингулярной $n$-мерной цепью} в $A$ называется элемент свободной абелевой группы $C_n(A) := \Z[\mathcal{Q}_n(A)]$ (в Lean~4: \lean{Finsupp (SmoothSingularCube n m A) Int}), т.~е. конечная формальная линейная комбинация $\sum_r a_r \sigma_r$ с $a_r \in \Z$, $\sigma_r \in \mathcal{Q}_n(A)$.
 
 \emph{Границей} одного куба $\sigma \in \mathcal{Q}_{k+1}(A)$ называется цепь
 \begin{equation} \label{eq:boundary_def}
@@ -352,23 +353,16 @@ T(i, j) := (-1)^{i + j}\Big[\big((\sigma_{(i,\mathrm{true})})_{(j,\mathrm{true})
 Разобьем множество пар $\Fin(k + 2) \times \Fin(k + 1)$ на два непересекающихся подмножества: $S_{<} = \{(i, j) \mid j < i\}$ и $S_{\ge} = \{(i, j) \mid i \le j\}$. Отображение $(i, j) \mapsto (j.\mathrm{succ}, i)$ задает биекцию $S_{\ge} \xrightarrow{\sim} S_{<}$, переводящую каждое слагаемое $T(i, j)$ в $-T(i, j)$. Следовательно, суммы по $S_{<}$ и $S_{\ge}$ взаимно уничтожаются.
 \end{proof}
 
-\begin{theorem}[Теорема Стокса для сингулярных кубов и цепей] \label{thm:stokes_chains}
-(\lean{stokes_cube}, \lean{stokes_cube_sum}, \lean{stokes_chains}).
-Пусть $A \subseteq \R^m$ --- открытое множество и $\omega \in C^\infty(A, \Lambda^k(\R^m))$.
-\begin{enumerate}
-    \item Для любого сингулярного куба $\sigma \in \mathcal{Q}_{k+1}(A)$ выполняется
-    \begin{equation} \label{eq:stokes_cube}
-    \int_{\sigma} d\omega = \int_{\partial \sigma} \omega
-    = \sum_{i=0}^{k} (-1)^i \left( \int_{\sigma_{(i,\mathrm{true})}} \omega - \int_{\sigma_{(i,\mathrm{false})}} \omega \right).
-    \end{equation}
-    \item Для любой сингулярной цепи $c \in C_{k+1}(A)$ выполняется
-    \begin{equation} \label{eq:stokes_chains}
-    \int_{c} d\omega = \int_{\partial c} \omega.
-    \end{equation}
-\end{enumerate}
+\begin{theorem}[Теорема Стокса для сингулярного куба] \label{thm:stokes_cube}
+(\lean{stokes_cube}, \lean{stokes_cube_sum}).
+Пусть $A \subseteq \R^m$ --- открытое множество, $\omega \in C^\infty(A, \Lambda^k(\R^m))$ и $\sigma \in \mathcal{Q}_{k+1}(A)$. Тогда выполняется
+\begin{equation} \label{eq:stokes_cube}
+\int_{\sigma} d\omega = \int_{\partial \sigma} \omega
+= \sum_{i=0}^{k} (-1)^i \left( \int_{\sigma_{(i,\mathrm{true})}} \omega - \int_{\sigma_{(i,\mathrm{false})}} \omega \right).
+\end{equation}
 \end{theorem}
 \begin{proof}
-1. Пусть $U \supseteq I^{k+1}$ --- открытая окрестность гладкости для $\sigma$ с $\sigma(U) \subseteq A$. По Лемме~\ref{lem:local_pullback_naturality} форма $\eta := \sigma^*\omega$ принадлежит $C^\infty(U, \Lambda^k(\R^{k+1}))$, причем на всем $U$ (и, в частности, на $I^{k+1}$) выполнено $\sigma^*(d\omega) = d\eta$. Применяя последовательно определение~\eqref{eq:cube_integral}, Теорему~\ref{thm:stokes_std_cube} к форме $\eta$, интегрируемость непрерывных граничных слагаемых (по Лемме~\ref{lem:face_basic}), Лемму~\ref{lem:face_matching} и формулу~\eqref{eq:integrate_boundary_cube}, получаем:
+Пусть $U \supseteq I^{k+1}$ --- открытая окрестность гладкости для $\sigma$ с $\sigma(U) \subseteq A$. По Лемме~\ref{lem:local_pullback_naturality} форма $\eta := \sigma^*\omega$ принадлежит $C^\infty(U, \Lambda^k(\R^{k+1}))$, причем на всем $U$ (и, в частности, на $I^{k+1}$) выполнено $\sigma^*(d\omega) = d\eta$. Применяя последовательно определение~\eqref{eq:cube_integral}, Теорему~\ref{thm:stokes_std_cube} к форме $\eta$, интегрируемость непрерывных граничных слагаемых (по Лемме~\ref{lem:face_basic}), Лемму~\ref{lem:face_matching} и формулу~\eqref{eq:integrate_boundary_cube}, получаем:
 \begin{align*}
 \int_{\sigma} d\omega
 &= \int_{I^{k+1}} (\sigma^*(d\omega))(x)(e_0, \dots, e_k)\,dx
@@ -377,8 +371,17 @@ T(i, j) := (-1)^{i + j}\Big[\big((\sigma_{(i,\mathrm{true})})_{(j,\mathrm{true})
 &= \sum_{i=0}^{k} (-1)^i \left( \int_{\sigma_{(i,\mathrm{true})}} \omega - \int_{\sigma_{(i,\mathrm{false})}} \omega \right)
 = \int_{\partial \sigma} \omega.
 \end{align*}
+\end{proof}
 
-2. Индукцией по конечной поддержке цепи $c \in C_{k+1}(A)$ (\lean{Finsupp.induction_linear}) с использованием линейности оператора $\partial$ и интеграла по цепям (Определение~\ref{def:singular_chain}) равенство~\eqref{eq:stokes_cube} переносится на произвольную цепь $c$.
+\begin{theorem}[Теорема Стокса для сингулярных цепей] \label{thm:stokes_chains}
+(\lean{stokes_chains}).
+Пусть $A \subseteq \R^m$ --- открытое множество, $\omega \in C^\infty(A, \Lambda^k(\R^m))$ и $c \in C_{k+1}(A)$. Тогда выполняется
+\begin{equation} \label{eq:stokes_chains}
+\int_{c} d\omega = \int_{\partial c} \omega.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Индукцией по конечной поддержке цепи $c \in C_{k+1}(A)$ (\lean{Finsupp.induction_linear}) с использованием линейности оператора $\partial$ и интеграла по цепям (Определение~\ref{def:singular_chain}) равенство~\eqref{eq:stokes_cube} Теоремы~\ref{thm:stokes_cube} переносится на произвольную цепь $c$.
 \end{proof}
 
 % ============================================================
@@ -440,11 +443,11 @@ T(i, j) := (-1)^{i + j}\Big[\big((\sigma_{(i,\mathrm{true})})_{(j,\mathrm{true})
 \end{equation}
 \end{proposition}
 \begin{proof}
-Отражение $R_i$ является инволютивной биекцией $I^k \to I^k$ с постоянным производной Фреше $DR_i(t) = L_i$, матрица которой в стандартном базисе диагональна с $-1$ на $i$-м месте и $1$ на остальных, откуда $\det L_i = -1$ и $|\det L_i| = 1$. По формуле замены переменных на $I^k$ имеем $\int_\sigma \omega = \int_{I^k} (\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})\,dt$. С другой стороны, по правилу дифференцирования сложной функции $D(\sigma \circ R_i)(t) \cdot e_j = \pm D\sigma(R_i(t)) \cdot e_j$ со знаком минус ровно при $j = i$. По полилинейности формы $\omega(\sigma(R_i(t)))$ это дает $((\sigma \circ R_i)^*\omega)(t)(e_0, \dots, e_{k-1}) = -(\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})$ для всех $t \in I^k$, что после интегрирования по $I^k$ приводит к~\eqref{eq:integrate_reverse}.
+Отражение $R_i$ является инволютивной биекцией $I^k \to I^k$ с постоянной производной Фреше $DR_i(t) = L_i$, матрица которой в стандартном базисе диагональна с $-1$ на $i$-м месте и $1$ на остальных, откуда $\det L_i = -1$ и $|\det L_i| = 1$. По формуле замены переменных на $I^k$ имеем $\int_\sigma \omega = \int_{I^k} (\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})\,dt$. С другой стороны, по правилу дифференцирования сложной функции $D(\sigma \circ R_i)(t) \cdot e_j = \pm D\sigma(R_i(t)) \cdot e_j$ со знаком минус ровно при $j = i$. По полилинейности формы $\omega(\sigma(R_i(t)))$ это дает $((\sigma \circ R_i)^*\omega)(t)(e_0, \dots, e_{k-1}) = -(\sigma^*\omega)(R_i(t))(e_0, \dots, e_{k-1})$ для всех $t \in I^k$, что после интегрирования по $I^k$ приводит к~\eqref{eq:integrate_reverse}.
 \end{proof}
 
 \begin{proposition}[Координатные формулы и конструкторы форм в $\R^2$ и $\R^3$] \label{prop:dim2_dim3}
-(\lean{extDeriv_dim2}, \lean{extDeriv_dim3}, \lean{mkForm1_dim2}, \lean{mkForm2_dim3}, \lean{extDeriv_mkForm1_dim2}, \lean{extDeriv_mkForm2_dim3}).
+(\lean{extDeriv_dim2}, \lean{extDeriv_dim3}, \lean{mkForm1_dim2}, \lean{mkForm2_dim3}, \lean{extDeriv_mkForm1_dim2}, \lean{extDeriv_mkForm2_dim3}, \lean{mkForm1_dim2_contDiffOn}, \lean{mkForm2_dim3_contDiffOn}).
 \begin{enumerate}
     \item Пусть $A \subseteq \R^2$ открыто. Для любой гладкой $1$-формы $\eta \in C^\infty(A, \Lambda^1(\R^2))$ и любой $x \in A$:
     \[

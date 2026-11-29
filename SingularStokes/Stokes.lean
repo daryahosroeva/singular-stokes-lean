@@ -25,7 +25,9 @@ open Set Finset MeasureTheory
 
 namespace SingularStokes
 
-/-- теорема Стокса для одного сингулярного куба в открытом множестве A. -/
+/-- Theorem 5.2: Stokes' theorem `∫_σ dω = ∫_{∂σ} ω` for a smooth singular cube in open `A ⊆ ℝ^m`.
+
+Теорема 5.2: теорема Стокса для одного сингулярного куба в открытом множестве `A`. -/
 theorem stokes_cube {k m : ℕ} {A : Set (Fin m → ℝ)} (hA : IsOpen A)
     (σ : SmoothSingularCube (k + 1) m A)
     {ω : DiffForm k m} (hω : ContDiffOn ℝ ⊤ ω A) :
@@ -69,7 +71,10 @@ theorem stokes_cube {k m : ℕ} {A : Set (Fin m → ℝ)} (hA : IsOpen A)
   · exact setIntegral_congr_fun measurableSet_Icc fun t ht => face_matching σ ω i true ht
   · exact setIntegral_congr_fun measurableSet_Icc fun t ht => face_matching σ ω i false ht
 
-/-- Теорема Стокса для одного куба в развёрнутой сумме по граням (без `Finsupp`). -/
+/-- Theorem 5.2 (expanded form): Stokes' theorem for a cube as an explicit face sum (without
+`Finsupp`).
+
+Теорема 5.2 (развернутая форма): теорема Стокса для куба в виде явной суммы по граням. -/
 theorem stokes_cube_sum {k m : ℕ} {A : Set (Fin m → ℝ)} (hA : IsOpen A)
     (σ : SmoothSingularCube (k + 1) m A)
     {ω : DiffForm k m} (hω : ContDiffOn ℝ ⊤ ω A) :
@@ -79,7 +84,9 @@ theorem stokes_cube_sum {k m : ℕ} {A : Set (Fin m → ℝ)} (hA : IsOpen A)
           integrateCube (singularFace σ i false) ω) := by
   rw [stokes_cube hA σ hω, integrateChain_boundaryCube]
 
-/-- теорема Стокса для дифференцируемых сингулярных цепей на открытом множестве A. -/
+/-- Theorem 5.3: Stokes' theorem `∫_c dω = ∫_{∂c} ω` for smooth singular chains in open `A ⊆ ℝ^m`.
+
+Теорема 5.3: теорема Стокса для дифференцируемых сингулярных цепей на открытом `A`. -/
 theorem stokes_chains {k m : ℕ} {A : Set (Fin m → ℝ)} (hA : IsOpen A)
     (c : SingularChain (k + 1) m A)
     {ω : DiffForm k m} (hω : ContDiffOn ℝ ⊤ ω A) :

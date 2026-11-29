@@ -27,8 +27,11 @@ open Set Finset MeasureTheory
 
 namespace SingularStokes
 
-/-- Действие линейного оператора на n-форму в ℝ^n умножает её на определитель оператора. -/
-private lemma alternating_comp_linearMap_det {n : ℕ}
+/-- Lemma 6.1: top-degree alternating form transforms by `det L`, `α(L e_0, ..., L e_{n-1}) = det
+L · α(e)`.
+
+Лемма 6.1: действие линейного оператора на форму старшей степени через определитель `det L`. -/
+lemma alternating_comp_linearMap_det {n : ℕ}
     (α : (Fin n → ℝ) [⋀^Fin n]→L[ℝ] ℝ) (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) :
     α (fun j => L (Pi.single j 1)) =
       LinearMap.det (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) * α (fun j => Pi.single j 1) := by
@@ -66,8 +69,11 @@ private lemma alternating_comp_linearMap_det {n : ℕ}
       α.toAlternatingMap.map_eq_zero_of_eq (fun j => Pi.single (q j) 1) (by rw [hab]) hne
     simp [hzero]
 
-/-- универсальный переход от интеграла по области D ⊆ ℝ^n к интегралу по кубу σ.
-Параметр `s` (знак ориентации) равен `1` при `det Dσ ≥ 0` и `-1` при `det Dσ ≤ 0`. -/
+/-- Proposition 6.1: change-of-variables bridge from a domain integral `∫_D ω` to `s · ∫_σ ω` (`s
+∈ {1, -1}`).
+
+Предложение 6.1: переход от интеграла по области `D ⊆ ℝ^n` к интегралу по сингулярному кубу
+`σ`. -/
 theorem integral_domain_eq_integrateCube {n : ℕ} {A D : Set (Fin n → ℝ)}
     (s : ℝ) (hs : s = 1 ∨ s = -1)
     (hbdry : volume (D \ interior D) = 0)
@@ -108,10 +114,15 @@ theorem integral_domain_eq_integrateCube {n : ℕ} {A D : Set (Fin n → ℝ)}
       ring
   rw [habs, mul_assoc]
 
-/-- Отражение i-й координаты на единичном кубе: t_i ↦ 1 - t_i. -/
+/-- Proposition 6.2: coordinate reflection `t_i ↦ 1 - t_i` on the unit cube.
+
+Предложение 6.2: отражение `i`-й координаты на единичном кубе: `t_i ↦ 1 - t_i`. -/
 def reverseCoord {k : ℕ} (i : Fin k) (t : Fin k → ℝ) : Fin k → ℝ :=
   fun j => if j = i then 1 - t i else t j
 
+/-- Proposition 6.2: smoothness (`C^∞`) of the coordinate reflection `reverseCoord i`.
+
+Предложение 6.2: бесконечная дифференцируемость отражения координаты `reverseCoord i`. -/
 theorem reverseCoord_contDiff {k : ℕ} (i : Fin k) :
     ContDiff ℝ ⊤ (reverseCoord i) := by
   refine contDiff_pi.mpr fun j => ?_
@@ -127,6 +138,9 @@ theorem reverseCoord_contDiff {k : ℕ} (i : Fin k) :
     rw [heq]
     exact contDiff_apply (𝕜 := ℝ) (F' := fun _ : Fin k => ℝ) (i := j)
 
+/-- Proposition 6.2: `reverseCoord i` maps the unit cube `I^k` into itself.
+
+Предложение 6.2: отражение `reverseCoord i` переводит единичный куб `I^k` в себя. -/
 theorem reverseCoord_mapsTo_unitCube {k : ℕ} (i : Fin k) :
     MapsTo (reverseCoord i) (unitCube k) (unitCube k) := by
   intro t ht
@@ -142,6 +156,9 @@ theorem reverseCoord_mapsTo_unitCube {k : ℕ} (i : Fin k) :
     · exact sub_le_self 1 (ht.1 i)
     · exact ht.2 j
 
+/-- Proposition 6.2: involutivity `reverseCoord i (reverseCoord i t) = t`.
+
+Предложение 6.2: инволютивность отражения `reverseCoord i`. -/
 theorem reverseCoord_reverseCoord {k : ℕ} (i : Fin k) (t : Fin k → ℝ) :
     reverseCoord i (reverseCoord i t) = t := by
   ext j
@@ -150,7 +167,9 @@ theorem reverseCoord_reverseCoord {k : ℕ} (i : Fin k) (t : Fin k → ℝ) :
   · subst h; ring
   · rfl
 
-/-- Куб с обращённой ориентацией по i-й координате: t ↦ σ(reverseCoord i t). -/
+/-- Proposition 6.2: singular cube with reversed orientation along the `i`-th coordinate.
+
+Предложение 6.2: сингулярный куб с обращенной ориентацией по `i`-й координате. -/
 def reverseCube {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube k m A) (i : Fin k) : SmoothSingularCube k m A where
   toFun := σ.toFun ∘ reverseCoord i
@@ -215,7 +234,9 @@ private lemma det_reverseCoordCLM {k : ℕ} (i : Fin k) :
   rw [hmat, Matrix.det_diagonal, Finset.prod_ite_eq']
   simp
 
-/-- Отражение одной координаты параметризации меняет знак интеграла по кубу. -/
+/-- Proposition 6.2: reversing one coordinate of a singular cube negates its integral.
+
+Предложение 6.2: отражение одной координаты параметризации меняет знак интеграла по кубу. -/
 theorem integrateCube_reverse {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube k m A) (i : Fin k) (ω : DiffForm k m) :
     integrateCube (reverseCube σ i) ω = -integrateCube σ ω := by

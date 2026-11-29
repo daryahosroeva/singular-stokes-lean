@@ -1,5 +1,7 @@
 \chapter{Теорема Стокса для дифференцируемых сингулярных цепей на открытых подмножествах \texorpdfstring{$\mathbb{R}^m$}{Rm}}
 
+\newtheorem{remark}{Замечание}
+
 % ============================================================
 \section{Стандартный куб, вложения граней и индексация с нуля}
 % ============================================================
@@ -75,7 +77,6 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
 Пусть $s \in \mathbb{R}^k$ и $r \in \operatorname{Fin}(k + 2)$. Поскольку $a < b + 1$, непосредственный разбор случаев по \texttt{Fin.succAboveCases} дает для обеих частей равенства одинаковое значение в $r$-й координате: $s_r$ при $r < a$, $\operatorname{val}(\varepsilon)$ при $r = a$, $s_{r-1}$ при $a < r < b + 1$, $\operatorname{val}(\delta)$ при $r = b + 1$ и $s_{r-2}$ при $r > b + 1$.
 \end{proof}
 
-\textbf{Типизация дифференциальных форм.} В библиотеке дифференциальная форма определена как функция $\omega : \mathbb{R}^m \to \Lambda^k(\mathbb{R}^m)$ без встроенного в тип доказательства гладкости (\texttt{ContDiffMap}). Гипотеза о гладкости (\texttt{ContDiffOn $\mathbb{R}$ $\top$ $\omega$ $A$}) передается как отдельный аргумент. Это осознанный архитектурный компромисс: он делает вычисления с обратными образами алгоритмически прозрачными и позволяет избежать сложного синтеза экземпляров классов типов (typeclass synthesis) при дифференцировании по частям открытых множеств. Гладкость доказывается ровно там, где применяется теорема Стокса.
 
 % ============================================================
 \section{Дифференциальные формы, базисное разложение и локальный обратный образ}
@@ -88,7 +89,7 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
 
 \begin{definition}[Дифференциальная форма, базисные формы и обратный образ]
 \label{def:pullback}
-\lean{SingularStokes.DiffForm, SingularStokes.pullbackForm, SingularStokes.basisAlt, SingularStokes.evalAltCLM}
+\lean{SingularStokes.DiffForm, SingularStokes.pullbackForm, SingularStokes.basisAlt, SingularStokes.evalAltCLM, SingularStokes.evalAltCLM_apply}
 \leanok
 \emph{Дифференциальной $k$-формой} на $\mathbb{R}^m$ называется отображение $\omega : \mathbb{R}^m \to \Lambda^k(\mathbb{R}^m)$. Для отображения $f : \mathbb{R}^d \to \mathbb{R}^m$ ее \emph{обратный образ} $f^*\omega : \mathbb{R}^d \to \Lambda^k(\mathbb{R}^d)$ определяется в каждой точке $x \in \mathbb{R}^d$ формулой
 \[
@@ -97,15 +98,17 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
 Для мультииндекса $q : \operatorname{Fin} k \to \operatorname{Fin} d$ базисная форма $\mathrm{basisAlt}_q \in \Lambda^k(\mathbb{R}^d)$ задается определителем $\det(v_i(q_j))_{i,j}$, а $\operatorname{ev}_u(\alpha) := \alpha(u)$ (\texttt{evalAltCLM}) --- непрерывный линейный функционал вычисления на кортеже $u$.
 \end{definition}
 
+\textbf{Типизация дифференциальных форм.} В библиотеке дифференциальная форма определена как функция $\omega : \mathbb{R}^m \to \Lambda^k(\mathbb{R}^m)$ без встроенного в тип доказательства гладкости (\texttt{ContDiffMap}). Гипотеза о гладкости (\texttt{ContDiffOn $\mathbb{R}$ $\top$ $\omega$ $A$}) передается как отдельный аргумент. Это осознанный архитектурный компромисс: он делает вычисления с обратными образами алгоритмически прозрачными и позволяет избежать сложного синтеза экземпляров классов типов (typeclass synthesis) при дифференцировании по частям открытых множеств. Гладкость доказывается ровно там, где применяется теорема Стокса.
+
 \begin{remark}[Матричный определитель как альтернатива внешней алгебре]
 \label{rem:det_alt}
 \uses{def:pullback}
-Для формализации базисных кососимметрических форм $\mathrm{basisAlt}_q$ был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (\texttt{Matrix.detRowAlternating}). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма~\ref{lem:alt_basis}) к свойствам перестановок и определителя в Mathlib4. Такой подход радикально снижает сложность формализации (\emph{proof engineering overhead}) за счёт переиспользования готового API для \texttt{Matrix.det} и \texttt{Equiv.Perm} в Mathlib4 при работе с $n$-мерными формами в ITP.
+Для формализации базисных кососимметрических форм $\mathrm{basisAlt}_q$ был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (\texttt{Matrix.detRowAlternating}). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма~\ref{lem:alt_basis}) к свойствам перестановок и определителя в Mathlib4. Такой подход радикально снижает сложность формализации (\emph{proof engineering overhead}) за счет переиспользования готового API для \texttt{Matrix.det} и \texttt{Equiv.Perm} в Mathlib4 при работе с $n$-мерными формами в ITP.
 \end{remark}
 
 \begin{lemma}[Разложение кососимметрической формы по стандартному базису]
 \label{lem:alt_basis}
-\lean{SingularStokes.basisAlt_apply, SingularStokes.alternating_basis_expand}
+\lean{SingularStokes.basisAlt_apply, SingularStokes.alternating_basis_expand, SingularStokes.alternating_eq_sum_basisAlt}
 \uses{def:pullback}
 \leanok
 Для любой формы $\beta \in \Lambda^k(\mathbb{R}^d)$ и кортежа векторов $v_0, \dots, v_{k-1} \in \mathbb{R}^d$ справедливы разложение значения
@@ -259,7 +262,7 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 
 \begin{definition}[Сингулярная цепь, оператор границы и интеграл по цепи]
 \label{def:singular_chain}
-\lean{SingularStokes.SingularChain, SingularStokes.boundaryCube, SingularStokes.boundary, SingularStokes.integrateChain, SingularStokes.integrateChainHom, SingularStokes.integrateChain_boundaryCube}
+\lean{SingularStokes.SingularChain, SingularStokes.boundaryCube, SingularStokes.boundary, SingularStokes.integrateChain, SingularStokes.integrateChainHom, SingularStokes.integrateChain_boundaryCube, SingularStokes.integrateChain_zero, SingularStokes.integrateChain_add, SingularStokes.integrateChain_single, SingularStokes.integrateChain_neg, SingularStokes.integrateChain_sub, SingularStokes.integrateChain_zsmul, SingularStokes.boundary_single}
 \uses{def:singular_cube}
 \leanok
 \emph{Сингулярной $n$-мерной цепью} в $A$ называется элемент свободной абелевой группы $C_n(A) := (\mathcal{Q}_n(A) \to_0 \mathbb{Z})$. \emph{Границей} куба $\sigma \in \mathcal{Q}_{k+1}(A)$ называется цепь
@@ -271,7 +274,7 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 
 \begin{theorem}[Тождество границы от границы]
 \label{thm:boundary_sq}
-\lean{SingularStokes.boundary_boundaryCube, SingularStokes.boundary_boundary}
+\lean{SingularStokes.boundary_boundaryCube, SingularStokes.boundary_boundary, SingularStokes.singularFace_singularFace}
 \uses{def:singular_chain}
 \leanok
 Для любой сингулярной $(k + 2)$-мерной цепи $c \in C_{k+2}(A)$ выполняется $\partial(\partial c) = 0$.
@@ -318,6 +321,22 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 \section{Замена переменных, обращение ориентации и формулы в $\mathbb{R}^2$, $\mathbb{R}^3$}
 % ============================================================
 
+\begin{lemma}[Действие линейного оператора на форму старшей степени]
+\label{lem:alt_det}
+\lean{SingularStokes.alternating_comp_linearMap_det}
+\uses{lem:alt_basis}
+\leanok
+Для любой $n$-формы $\alpha \in \Lambda^n(\mathbb{R}^n)$ и любого линейного оператора $L : \mathbb{R}^n \to \mathbb{R}^n$ выполняется
+\[
+\alpha(Le_0, \dots, Le_{n-1}) = \det(L)\,\alpha(e_0, \dots, e_{n-1}).
+\]
+\end{lemma}
+\begin{proof}
+\uses{lem:alt_basis}
+\leanok
+Из разложения Леммы~\ref{lem:alt_basis} и кососимметричности $\alpha$ ненулевой вклад дают лишь перестановки $\pi \in S_n$, что в точности совпадает с формулой определителя матрицы оператора $L$ в стандартном базисе.
+\end{proof}
+
 \begin{proposition}[Переход от интеграла по области к сингулярному кубу]
 \label{prop:domain_to_cube}
 \lean{SingularStokes.integral_domain_eq_integrateCube}
@@ -329,14 +348,14 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 \]
 \end{proposition}
 \begin{proof}
-\uses{lem:open_cube_ae, lem:alt_basis, def:singular_cube}
+\uses{lem:open_cube_ae, lem:alt_det, def:singular_cube}
 \leanok
-Из Леммы~\ref{lem:alt_basis} и кососимметричности следует $(\sigma^*\omega)(x)(e_0, \dots, e_{n-1}) = \det D\sigma(x) \cdot \omega(\sigma(x))(e_0, \dots, e_{n-1})$. Поскольку $D \setminus D^\circ$ и (по Лемме~\ref{lem:open_cube_ae}) $I^n \setminus (0, 1)^n$ имеют нулевую меру Лебега, формула замены переменных из Mathlib4 с учётом равенства $|\det D\sigma(x)| = s \cdot \det D\sigma(x)$ и умножения на $s$ (при $s^2 = 1$) даёт искомое равенство.
+Из Леммы~\ref{lem:alt_det} и кососимметричности следует $(\sigma^*\omega)(x)(e_0, \dots, e_{n-1}) = \det D\sigma(x) \cdot \omega(\sigma(x))(e_0, \dots, e_{n-1})$. Поскольку $D \setminus D^\circ$ и (по Лемме~\ref{lem:open_cube_ae}) $I^n \setminus (0, 1)^n$ имеют нулевую меру Лебега, формула замены переменных из Mathlib4 с учетом равенства $|\det D\sigma(x)| = s \cdot \det D\sigma(x)$ и умножения на $s$ (при $s^2 = 1$) дает искомое равенство.
 \end{proof}
 
 \begin{proposition}[Смена знака при обращении ориентации куба]
 \label{prop:reverse_cube}
-\lean{SingularStokes.reverseCoord, SingularStokes.reverseCube, SingularStokes.integrateCube_reverse}
+\lean{SingularStokes.reverseCoord, SingularStokes.reverseCube, SingularStokes.integrateCube_reverse, SingularStokes.reverseCoord_contDiff, SingularStokes.reverseCoord_mapsTo_unitCube, SingularStokes.reverseCoord_reverseCoord}
 \uses{def:singular_cube}
 \leanok
 Для $i \in \operatorname{Fin} k$ пусть $R_i : \mathbb{R}^k \to \mathbb{R}^k$ отражает $i$-ю координату ($t_i \mapsto 1 - t_i$). Тогда для любого куба $\sigma \in \mathcal{Q}_k(A)$ куб $\sigma \circ R_i$ принадлежит $\mathcal{Q}_k(A)$ и для любой $k$-формы $\omega$ выполняется
@@ -352,7 +371,7 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 
 \begin{proposition}[Координатные формулы и конструкторы форм в $\mathbb{R}^2$ и $\mathbb{R}^3$]
 \label{prop:dim2_dim3}
-\lean{SingularStokes.extDeriv_dim2, SingularStokes.extDeriv_dim3, SingularStokes.mkForm1_dim2, SingularStokes.mkForm2_dim3, SingularStokes.extDeriv_mkForm1_dim2, SingularStokes.extDeriv_mkForm2_dim3}
+\lean{SingularStokes.extDeriv_dim2, SingularStokes.extDeriv_dim3, SingularStokes.mkForm1_dim2, SingularStokes.mkForm2_dim3, SingularStokes.extDeriv_mkForm1_dim2, SingularStokes.extDeriv_mkForm2_dim3, SingularStokes.mkForm1_dim2_contDiffOn, SingularStokes.mkForm2_dim3_contDiffOn, SingularStokes.mkForm1_dim2_apply, SingularStokes.mkForm2_dim3_apply}
 \uses{def:pullback}
 \leanok
 \begin{enumerate}

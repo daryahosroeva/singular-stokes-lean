@@ -24,11 +24,15 @@ open Set Finset
 
 namespace SingularStokes
 
-/-- Дифференциальная k-форма на ℝ^m. -/
+/-- Definition 3.1: differential `k`-form `ω : ℝ^m → Λ^k(ℝ^m)`.
+
+Определение 3.1: дифференциальная `k`-форма на `ℝ^m`. -/
 abbrev DiffForm (k m : ℕ) :=
   (Fin m → ℝ) → (Fin m → ℝ) [⋀^Fin k]→L[ℝ] ℝ
 
-/-- Обратный образ f*ω дифференциальной k-формы вдоль f : ℝ^d → ℝ^m. -/
+/-- Definition 3.1: pullback `f*ω` of a differential `k`-form along `f : ℝ^d → ℝ^m`.
+
+Определение 3.1: обратный образ `f*ω` дифференциальной `k`-формы вдоль `f : ℝ^d → ℝ^m`. -/
 def pullbackForm {d m k : ℕ} (f : (Fin d → ℝ) → (Fin m → ℝ)) (ω : DiffForm k m) :
     DiffForm k d :=
   fun x => (ω (f x)).compContinuousLinearMap (fderiv ℝ f x)
@@ -54,7 +58,10 @@ private lemma contDiffOn_finset_prod {ι E : Type*} [NormedAddCommGroup E] [Norm
     exact (hg a (Finset.mem_insert_self a s)).mul
       (ih fun i hi => hg i (Finset.mem_insert_of_mem hi))
 
-/-- Базисная кососимметрическая k-форма dx_{q_0} ∧ ... ∧ dx_{q_{k-1}} на ℝ^d. -/
+/-- Definition 3.2: basis alternating `k`-form `dx_{q_0} ∧ ... ∧ dx_{q_{k-1}}` on `ℝ^d`.
+
+Определение 3.2: базисная кососимметрическая `k`-форма `dx_{q_0} ∧ ... ∧ dx_{q_{k-1}}` на
+`ℝ^d`. -/
 def basisAlt {d k : ℕ} (q : Fin k → Fin d) : (Fin d → ℝ) [⋀^Fin k]→L[ℝ] ℝ :=
   let π : (Fin d → ℝ) →ₗ[ℝ] (Fin k → ℝ) :=
     { toFun := fun v r => v (q r)
@@ -85,11 +92,15 @@ def basisAlt {d k : ℕ} (q : Fin k → Fin d) : (Fin d → ℝ) [⋀^Fin k]→L
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
               nsmul_eq_mul]
 
-/-- Значение базисной формы `basisAlt q` на кортеже векторов — определитель матрицы координат. -/
+/-- Definition 3.2: evaluation of `basisAlt q` as the determinant of the coordinate matrix.
+
+Определение 3.2: значение базисной формы `basisAlt q` как определитель матрицы координат. -/
 theorem basisAlt_apply {d k : ℕ} (q : Fin k → Fin d) (v : Fin k → (Fin d → ℝ)) :
     basisAlt q v = Matrix.det (Matrix.of fun i j => v i (q j)) := rfl
 
-/-- Разложение значения k-формы по стандартному базису пространства ℝ^d. -/
+/-- Lemma 3.1 (part 1): value expansion of an alternating `k`-form in the standard basis of `ℝ^d`.
+
+Лемма 3.1 (часть 1): разложение значения `k`-формы по стандартному базису пространства `ℝ^d`. -/
 theorem alternating_basis_expand {d k : ℕ} (β : (Fin d → ℝ) [⋀^Fin k]→L[ℝ] ℝ)
     (v : Fin k → (Fin d → ℝ)) :
     β v = ∑ q : Fin k → Fin d, (∏ r : Fin k, v r (q r)) * β (fun r => Pi.single (q r) 1) := by
@@ -109,8 +120,10 @@ theorem alternating_basis_expand {d k : ℕ} (β : (Fin d → ℝ) [⋀^Fin k]�
   rw [MultilinearMap.map_smul_univ]
   rfl
 
-/-- Разложение самой k-формы β по постоянным базисным формам basisAlt. -/
-private lemma alternating_eq_sum_basisAlt {d k : ℕ} (β : (Fin d → ℝ) [⋀^Fin k]→L[ℝ] ℝ) :
+/-- Lemma 3.1 (part 2): representation `β = (k!)⁻¹ ∑_q β(e_{q_0}, ..., e_{q_{k-1}}) · basisAlt q`.
+
+Лемма 3.1 (часть 2): разложение `k`-формы по базисным формам `basisAlt q`. -/
+lemma alternating_eq_sum_basisAlt {d k : ℕ} (β : (Fin d → ℝ) [⋀^Fin k]→L[ℝ] ℝ) :
     β = ((k.factorial : ℝ)⁻¹) •
       ∑ q : Fin k → Fin d, β (fun r => Pi.single (q r) 1) • basisAlt (d := d) q := by
   ext v
@@ -141,7 +154,9 @@ private lemma alternating_eq_sum_basisAlt {d k : ℕ} (β : (Fin d → ℝ) [⋀
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
   rw [hsum, ← mul_assoc, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)), one_mul]
 
-/-- Непрерывный линейный функционал вычисления k-формы на фиксированном наборе векторов. -/
+/-- Definition 3.2: continuous linear functional evaluating a `k`-form on a fixed vector tuple.
+
+Определение 3.2: непрерывный линейный функционал вычисления `k`-формы на кортеже векторов. -/
 def evalAltCLM {m k : ℕ} (u : Fin k → (Fin m → ℝ)) :
     ((Fin m → ℝ) [⋀^Fin k]→L[ℝ] ℝ) →L[ℝ] ℝ :=
   LinearMap.mkContinuous
@@ -153,12 +168,17 @@ def evalAltCLM {m k : ℕ} (u : Fin k → (Fin m → ℝ)) :
       rw [mul_comm]
       exact α.le_opNorm u
 
+/-- Definition 3.2: simp evaluation lemma for `evalAltCLM`.
+
+Определение 3.2: формула вычисления функционала `evalAltCLM`. -/
 @[simp]
 theorem evalAltCLM_apply {m k : ℕ} (u : Fin k → (Fin m → ℝ))
     (α : (Fin m → ℝ) [⋀^Fin k]→L[ℝ] ℝ) :
     evalAltCLM u α = α u := rfl
 
-/-- Лемма 2.1 (часть 1): гладкость обратного образа на открытом множестве U. -/
+/-- Lemma 3.2 (part 1): smoothness of the pullback `f*ω` on an open set `U`.
+
+Лемма 3.2 (часть 1): гладкость обратного образа `f*ω` на открытом множестве `U`. -/
 theorem pullbackForm_contDiffOn {d m k : ℕ} {U : Set (Fin d → ℝ)} {A : Set (Fin m → ℝ)}
     (hU : IsOpen U)
     {f : (Fin d → ℝ) → (Fin m → ℝ)} (hf : ContDiffOn ℝ ⊤ f U) (hmap : MapsTo f U A)
@@ -200,7 +220,9 @@ theorem pullbackForm_contDiffOn {d m k : ℕ} {U : Set (Fin d → ℝ)} {A : Set
   exact (((k.factorial : ℝ)⁻¹ : ℝ) •
     ContinuousLinearMap.id ℝ ((Fin d → ℝ) [⋀^Fin k]→L[ℝ] ℝ)).contDiff.comp_contDiffOn hsum
 
-/-- Лемма 2.1 (часть 2): локальная естественность внешнего дифференциала d(f*ω) = f*(dω). -/
+/-- Lemma 3.2 (part 2): local naturality of the exterior derivative `d(f*ω) = f*(dω)` on `U`.
+
+Лемма 3.2 (часть 2): локальная естественность внешнего дифференциала `d(f*ω) = f*(dω)`. -/
 theorem extDeriv_pullbackForm {d m k : ℕ} {U : Set (Fin d → ℝ)} {A : Set (Fin m → ℝ)}
     (hU : IsOpen U) (hA : IsOpen A)
     {f : (Fin d → ℝ) → (Fin m → ℝ)} (hf : ContDiffOn ℝ ⊤ f U) (hmap : MapsTo f U A)

@@ -26,18 +26,25 @@ open Finset
 
 namespace SingularStokes
 
-/-- Сингулярная k-мерная цепь в открытом множестве A ⊆ ℝ^m. -/
+/-- Definition 5.2: singular `k`-chain in `A ⊆ ℝ^m` as an element of `ℤ[Q_k(A)]`.
+
+Определение 5.2: сингулярная `k`-мерная цепь в `A ⊆ ℝ^m`. -/
 abbrev SingularChain (k m : ℕ) (A : Set (Fin m → ℝ)) :=
   SmoothSingularCube k m A →₀ ℤ
 
-/-- Граница одного сингулярного (k+1)-мерного куба: ∂σ = ∑ (-1)^i (σ_{(i,1)} - σ_{(i,0)}). -/
+/-- Definition 5.2: boundary chain of a single `(k+1)`-cube, `∂σ = ∑ (-1)^i (σ_{(i,1)} -
+σ_{(i,0)})`.
+
+Определение 5.2: граница одного сингулярного `(k+1)`-мерного куба. -/
 def boundaryCube {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube (k + 1) m A) : SingularChain k m A :=
   ∑ i : Fin (k + 1),
     ((-1 : ℤ) ^ (i : ℕ)) •
       (Finsupp.single (singularFace σ i true) 1 - Finsupp.single (singularFace σ i false) 1)
 
-/-- Оператор границы ∂ : C_{k+1}(A) →+ C_k(A), продолженный на цепи по ℤ-линейности. -/
+/-- Definition 5.2: boundary operator `∂ : C_{k+1}(A) →+ C_k(A)` extended by `ℤ`-linearity.
+
+Определение 5.2: оператор границы `∂ : C_{k+1}(A) →+ C_k(A)`, продолженный по `ℤ`-линейности. -/
 def boundary {k m : ℕ} {A : Set (Fin m → ℝ)} :
     SingularChain (k + 1) m A →+ SingularChain k m A :=
   Finsupp.liftAddHom fun σ =>
@@ -45,18 +52,24 @@ def boundary {k m : ℕ} {A : Set (Fin m → ℝ)} :
       map_zero' := zero_zsmul _
       map_add' := fun a b => add_zsmul (boundaryCube σ) a b }
 
-/-- Интеграл k-формы ω по сингулярной k-мерной цепи c. -/
+/-- Definition 5.2: integral of a `k`-form `ω` over a singular `k`-chain `c`.
+
+Определение 5.2: интеграл `k`-формы `ω` по сингулярной `k`-мерной цепи `c`. -/
 def integrateChain {k m : ℕ} {A : Set (Fin m → ℝ)}
     (c : SingularChain k m A) (ω : DiffForm k m) : ℝ :=
   c.sum fun σ a => (a : ℝ) * integrateCube σ ω
 
-/-- Интеграл по нулевой цепи равен нулю. -/
+/-- Definition 5.2: integral over the zero chain vanishes.
+
+Определение 5.2: интеграл по нулевой цепи равен нулю. -/
 @[simp]
 theorem integrateChain_zero {k m : ℕ} {A : Set (Fin m → ℝ)} (ω : DiffForm k m) :
     integrateChain (0 : SingularChain k m A) ω = 0 := by
   simp [integrateChain]
 
-/-- Аддитивность интеграла по цепям. -/
+/-- Definition 5.2: additivity of chain integration.
+
+Определение 5.2: аддитивность интеграла по цепям. -/
 theorem integrateChain_add {k m : ℕ} {A : Set (Fin m → ℝ)}
     (c₁ c₂ : SingularChain k m A) (ω : DiffForm k m) :
     integrateChain (c₁ + c₂) ω = integrateChain c₁ ω + integrateChain c₂ ω := by
@@ -65,39 +78,51 @@ theorem integrateChain_add {k m : ℕ} {A : Set (Fin m → ℝ)}
   · intro _; simp
   · intro _ a b; push_cast; ring
 
-/-- Интеграл по цепи как гомоморфизм абелевых групп `C_k(A) →+ ℝ`. -/
+/-- Definition 5.2: chain integration as an additive group homomorphism `C_k(A) →+ ℝ`.
+
+Определение 5.2: интеграл по цепи как гомоморфизм абелевых групп `C_k(A) →+ ℝ`. -/
 def integrateChainHom {k m : ℕ} {A : Set (Fin m → ℝ)} (ω : DiffForm k m) :
     SingularChain k m A →+ ℝ where
   toFun c := integrateChain c ω
   map_zero' := integrateChain_zero ω
   map_add' c₁ c₂ := integrateChain_add c₁ c₂ ω
 
-/-- Интеграл по элементарной цепи из одного куба с коэффициентом a. -/
+/-- Definition 5.2: integral over a single-cube chain `a · σ`.
+
+Определение 5.2: интеграл по элементарной цепи из одного куба с коэффициентом `a`. -/
 @[simp]
 theorem integrateChain_single {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube k m A) (a : ℤ) (ω : DiffForm k m) :
     integrateChain (Finsupp.single σ a) ω = (a : ℝ) * integrateCube σ ω := by
   simp [integrateChain, Finsupp.sum_single_index]
 
-/-- Интеграл по противоположной цепи. -/
+/-- Definition 5.2: integral over the negated chain `-c`.
+
+Определение 5.2: интеграл по противоположной цепи `-c`. -/
 theorem integrateChain_neg {k m : ℕ} {A : Set (Fin m → ℝ)}
     (c : SingularChain k m A) (ω : DiffForm k m) :
     integrateChain (-c) ω = -integrateChain c ω :=
   (integrateChainHom ω).map_neg c
 
-/-- Интеграл по разности цепей. -/
+/-- Definition 5.2: integral over a difference of chains `c₁ - c₂`.
+
+Определение 5.2: интеграл по разности цепей `c₁ - c₂`. -/
 theorem integrateChain_sub {k m : ℕ} {A : Set (Fin m → ℝ)}
     (c₁ c₂ : SingularChain k m A) (ω : DiffForm k m) :
     integrateChain (c₁ - c₂) ω = integrateChain c₁ ω - integrateChain c₂ ω :=
   (integrateChainHom ω).map_sub c₁ c₂
 
-/-- Интеграл по целочисленному кратному цепи. -/
+/-- Definition 5.2: integral over an integer scalar multiple `a • c`.
+
+Определение 5.2: интеграл по целочисленному кратному цепи `a • c`. -/
 theorem integrateChain_zsmul {k m : ℕ} {A : Set (Fin m → ℝ)}
     (a : ℤ) (c : SingularChain k m A) (ω : DiffForm k m) :
     integrateChain (a • c) ω = (a : ℝ) * integrateChain c ω := by
   simpa [integrateChainHom, zsmul_eq_mul] using (integrateChainHom ω).map_zsmul a c
 
-/-- Разложение интеграла по границе одного куба в явную сумму по граням. -/
+/-- Definition 5.2: expansion of `∫_{∂σ} ω` as an alternating sum over the faces of `σ`.
+
+Определение 5.2: разложение интеграла по границе одного куба в сумму по граням. -/
 theorem integrateChain_boundaryCube {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube (k + 1) m A) (ω : DiffForm k m) :
     integrateChain (boundaryCube σ) ω =
@@ -115,13 +140,17 @@ theorem integrateChain_boundaryCube {k m : ℕ} {A : Set (Fin m → ℝ)}
   rw [integrateChain_single, integrateChain_single, zsmul_eq_mul]
   simp
 
-/-- Граница элементарной цепи из одного куба с коэффициентом a. -/
+/-- Definition 5.2: boundary of a single-cube chain `a · σ`.
+
+Определение 5.2: граница элементарной цепи из одного куба с коэффициентом `a`. -/
 theorem boundary_single {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube (k + 1) m A) (a : ℤ) :
     boundary (Finsupp.single σ a) = a • boundaryCube σ := by
   simp [boundary]
 
-/-- Кубическое тождество для последовательного взятия граней куба при a ≤ b. -/
+/-- Theorem 5.1 (helper): cubical identity for iterated faces of a singular cube when `a ≤ b`.
+
+Теорема 5.1 (вспомогательная): кубическое тождество повторного взятия граней при `a ≤ b`. -/
 theorem singularFace_singularFace {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube (k + 2) m A) {a b : Fin (k + 1)} (hab : a ≤ b) (ε δ : Bool) :
     singularFace (singularFace σ b.succ δ) a ε =
@@ -131,7 +160,9 @@ theorem singularFace_singularFace {k m : ℕ} {A : Set (Fin m → ℝ)}
   simp only [singularFace, Function.comp_apply]
   rw [faceInclusion_comp_faceInclusion hab ε δ s]
 
-/-- Тождество ∂(∂σ) = 0 для одного сингулярного куба. -/
+/-- Theorem 5.1 (cube case): boundary-of-boundary identity `∂(∂σ) = 0` for a single cube.
+
+Теорема 5.1 (для куба): тождество `∂(∂σ) = 0` для одного сингулярного куба. -/
 theorem boundary_boundaryCube {k m : ℕ} {A : Set (Fin m → ℝ)}
     (σ : SmoothSingularCube (k + 2) m A) :
     boundary (boundaryCube σ) = 0 := by
@@ -215,7 +246,9 @@ theorem boundary_boundaryCube {k m : ℕ} {A : Set (Fin m → ℝ)}
       exact (eq_neg_of_add_eq_zero_left hc).symm
   rw [hbij, Finset.sum_neg_distrib, neg_add_cancel]
 
-/-- тождество ∂(∂c) = 0. -/
+/-- Theorem 5.1: boundary-of-boundary identity `∂(∂c) = 0` for any singular `(k+2)`-chain `c`.
+
+Теорема 5.1: тождество границы от границы `∂(∂c) = 0` для любой цепи `c`. -/
 theorem boundary_boundary {k m : ℕ} {A : Set (Fin m → ℝ)}
     (c : SingularChain (k + 2) m A) :
     boundary (boundary c) = 0 := by

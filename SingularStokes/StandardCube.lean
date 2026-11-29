@@ -27,19 +27,27 @@ open Set
 
 namespace SingularStokes
 
-/-- Стандартный единичный n-мерный куб [0, 1]^n в ℝ^n. -/
+/-- Definition 2.1: standard closed unit `n`-cube `[0, 1]^n` in `ℝ^n`.
+
+Определение 2.1: стандартный замкнутый единичный `n`-мерный куб `[0, 1]^n` в `ℝ^n`. -/
 def unitCube (n : ℕ) : Set (Fin n → ℝ) :=
   Icc (0 : Fin n → ℝ) 1
 
-/-- Значение фиксируемой координаты на грани: 1 для верхней (true), 0 для нижней (false). -/
+/-- Definition 2.1: fixed coordinate value on a face (`1` for `true`, `0` for `false`).
+
+Определение 2.1: значение фиксируемой координаты на грани (`1` для `true`, `0` для `false`). -/
 def faceVal (hi : Bool) : ℝ :=
   if hi then 1 else 0
 
-/-- Аффинное вложение (i, hi)-грани ι_{i,ε} : ℝ^k → ℝ^{k+1}. -/
+/-- Definition 2.1: affine `(i, hi)`-face inclusion `ι_{i,ε} : ℝ^k → ℝ^{k+1}`.
+
+Определение 2.1: аффинное вложение `(i, hi)`-грани `ι_{i,ε} : ℝ^k → ℝ^{k+1}`. -/
 def faceInclusion {k : ℕ} (i : Fin (k + 1)) (hi : Bool) (t : Fin k → ℝ) : Fin (k + 1) → ℝ :=
   i.insertNth (faceVal hi) t
 
-/-- Вложение грани бесконечно дифференцируемо. -/
+/-- Lemma 2.1 (part 1): the face inclusion `ι_{i,ε}` is smooth (`C^∞`) on `ℝ^k`.
+
+Лемма 2.1 (часть 1): вложение грани `ι_{i,ε}` бесконечно дифференцируемо на `ℝ^k`. -/
 theorem faceInclusion_contDiff {k : ℕ} (i : Fin (k + 1)) (hi : Bool) :
     ContDiff ℝ ⊤ (faceInclusion i hi) := by
   refine contDiff_pi.mpr fun j => ?_
@@ -48,7 +56,9 @@ theorem faceInclusion_contDiff {k : ℕ} (i : Fin (k + 1)) (hi : Bool) :
   · intro r
     simpa [faceInclusion] using contDiff_apply (𝕜 := ℝ) (F' := fun _ : Fin k => ℝ) (i := r)
 
-/-- Вложение грани переводит единичный куб I^k в I^{k+1}. -/
+/-- Lemma 2.1 (part 2): the face inclusion `ι_{i,ε}` maps `I^k` into `I^{k+1}`.
+
+Лемма 2.1 (часть 2): вложение грани `ι_{i,ε}` переводит единичный куб `I^k` в `I^{k+1}`. -/
 theorem faceInclusion_mapsTo_unitCube {k : ℕ} (i : Fin (k + 1)) (hi : Bool) :
     MapsTo (faceInclusion i hi) (unitCube k) (unitCube (k + 1)) := by
   intro t ht
@@ -64,7 +74,9 @@ theorem faceInclusion_mapsTo_unitCube {k : ℕ} (i : Fin (k + 1)) (hi : Bool) :
     · intro r
       simpa [faceInclusion] using ht.2 r
 
-/-- действие производной Фреше вложения грани на базисный вектор e_j. -/
+/-- Lemma 2.2: Fréchet derivative of `ι_{i,ε}` on basis vectors, `Dι_{i,ε}(t) e_j = e_{δ_i(j)}`.
+
+Лемма 2.2: действие производной Фреше вложения грани на базисный вектор `e_j`. -/
 theorem fderiv_faceInclusion_apply_single {k : ℕ} (i : Fin (k + 1)) (hi : Bool)
     (t : Fin k → ℝ) (j : Fin k) :
     fderiv ℝ (faceInclusion i hi) t (Pi.single j 1) = Pi.single (i.succAbove j) 1 := by
@@ -88,7 +100,10 @@ theorem fderiv_faceInclusion_apply_single {k : ℕ} (i : Fin (k + 1)) (hi : Bool
   · intro m
     simp [L, Pi.single_apply]
 
-/-- кубическое тождество композиции граней при a ≤ b. -/
+/-- Lemma 2.3: cubical face composition identity `ι_{b+1,δ} ∘ ι_{a,ε} = ι_{a,ε} ∘ ι_{b,δ}` for `a
+≤ b`.
+
+Лемма 2.3: кубическое тождество композиции граней при `a ≤ b`. -/
 theorem faceInclusion_comp_faceInclusion {k : ℕ} {a b : Fin (k + 1)} (hab : a ≤ b)
     (ε δ : Bool) (s : Fin k → ℝ) :
     faceInclusion b.succ δ (faceInclusion a ε s) =
