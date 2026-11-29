@@ -5,15 +5,21 @@ Authors: Daria
 -/
 module
 
+public import Mathlib.Order.Interval.Set.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Algebra.Notation.Pi.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Order.Interval.Set.Basic
 
 /-!
 # Standard Unit Cube and Face Inclusions
 
 Defines the standard unit cube `[0, 1]^n` and affine face inclusions `ι_{i, ε} : ℝ^k → ℝ^{k+1}`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

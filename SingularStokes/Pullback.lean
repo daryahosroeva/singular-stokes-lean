@@ -5,9 +5,9 @@ Authors: Daria
 -/
 module
 
-import Mathlib.Analysis.Calculus.DifferentialForm.Basic
+public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Pullback
@@ -15,6 +15,8 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 Differential `k`-forms on `ℝ^m`, basis alternating forms, pullback along maps `f : ℝ^d → ℝ^m`,
 smoothness on open sets, and local naturality `d(f*ω) = f*(dω)`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

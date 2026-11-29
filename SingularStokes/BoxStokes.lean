@@ -5,8 +5,11 @@ Authors: Daria
 -/
 module
 
-import SingularStokes.StandardCube
-import SingularStokes.Pullback
+public import SingularStokes.StandardCube
+public import SingularStokes.Pullback
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 
 /-!
@@ -15,6 +18,8 @@ import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 Expresses `extDeriv` as the divergence of `divField` and proves Stokes' theorem
 on the standard unit cube `[0, 1]^{k+1}` via Mathlib's divergence theorem.
 -/
+
+@[expose] public section
 
 noncomputable section
 

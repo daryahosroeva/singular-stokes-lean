@@ -5,14 +5,19 @@ Authors: Daria
 -/
 module
 
+public import SingularStokes.StandardCube
+public import SingularStokes.Pullback
+public import SingularStokes.SingularCube
+public import SingularStokes.Chain
 import SingularStokes.BoxStokes
-import SingularStokes.Chain
 
 /-!
 # Stokes
 
 Stokes' theorem for smooth singular cubes and chains on open subsets `A ⊆ ℝ^m`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

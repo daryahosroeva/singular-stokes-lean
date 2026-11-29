@@ -5,9 +5,11 @@ Authors: Daria
 -/
 module
 
-import SingularStokes.SingularCube
+public import SingularStokes.StandardCube
+public import SingularStokes.Pullback
+public import SingularStokes.SingularCube
+public import Mathlib.LinearAlgebra.Determinant
 import Mathlib.MeasureTheory.Function.Jacobian
-import Mathlib.LinearAlgebra.Determinant
 
 /-!
 # ChangeOfVariables
@@ -16,6 +18,8 @@ Change-of-variables bridge from measurable domains in `ℝ^n` to smooth singular
 (with arbitrary orientation sign `s ∈ {1, -1}` and non-strict Jacobian sign condition),
 and orientation reversal of singular cubes (`integrateCube_reverse`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

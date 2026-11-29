@@ -5,10 +5,10 @@ Authors: Daria
 -/
 module
 
-import SingularStokes.StandardCube
-import SingularStokes.Pullback
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import SingularStokes.StandardCube
+public import SingularStokes.Pullback
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Constructions.Pi
 
 /-!
@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Constructions.Pi
 Smooth singular `k`-cubes on an open subset `A ⊆ ℝ^m`, their faces,
 cube integration, face matching, and local congruence of cube integrals.
 -/
+
+@[expose] public section
 
 noncomputable section
 

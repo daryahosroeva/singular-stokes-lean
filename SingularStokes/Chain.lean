@@ -5,9 +5,11 @@ Authors: Daria
 -/
 module
 
-import SingularStokes.SingularCube
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
+public import SingularStokes.Pullback
+public import SingularStokes.SingularCube
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+import SingularStokes.StandardCube
 
 /-!
 # Chain
@@ -15,6 +17,8 @@ import Mathlib.Algebra.BigOperators.Finsupp.Basic
 Singular chains, boundary operator `∂`, integration over chains (with full linearity API),
 and `∂² = 0`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -5,14 +5,14 @@ Authors: Daria
 -/
 module
 
-import SingularStokes.StandardCube
-import SingularStokes.Pullback
-import SingularStokes.BoxStokes
-import SingularStokes.SingularCube
-import SingularStokes.Chain
-import SingularStokes.Stokes
-import SingularStokes.ChangeOfVariables
-import SingularStokes.Instances.Dim2Dim3
+public import SingularStokes.StandardCube
+public import SingularStokes.Pullback
+public import SingularStokes.BoxStokes
+public import SingularStokes.SingularCube
+public import SingularStokes.Chain
+public import SingularStokes.Stokes
+public import SingularStokes.ChangeOfVariables
+public import SingularStokes.Instances.Dim2Dim3
 
 /-!
 # SingularStokes

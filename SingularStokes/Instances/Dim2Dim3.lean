@@ -5,6 +5,9 @@ Authors: Daria
 -/
 module
 
+public import SingularStokes.Pullback
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Algebra.Notation.Pi.Basic
 import SingularStokes.BoxStokes
 
 /-!
@@ -12,6 +15,8 @@ import SingularStokes.BoxStokes
 
 Coordinate formulas for `extDeriv` and explicit form constructors in dimensions `2` and `3`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
