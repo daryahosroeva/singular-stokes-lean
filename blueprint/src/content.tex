@@ -100,7 +100,7 @@ D\iota_{i,\varepsilon}(t) \cdot e_j = e_{\delta_i(j)}.
 \begin{remark}[Матричный определитель как альтернатива внешней алгебре]
 \label{rem:det_alt}
 \uses{def:pullback}
-Для формализации базисных кососимметрических форм $\mathrm{basisAlt}_q$ был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (\texttt{Matrix.detRowAlternating}). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма~\ref{lem:alt_basis}) к свойствам перестановок и функции \texttt{det} в Mathlib4. Такой подход радикально снижает сложность формализации (\emph{proof engineering overhead}) за счёт переиспользования готового API для \texttt{Matrix.det} и \texttt{Equiv.Perm} в Mathlib4.
+Для формализации базисных кососимметрических форм $\mathrm{basisAlt}_q$ был применен вычислительный подход, сводящий действие формы на набор векторов к вычислению определителя матрицы координат (\texttt{Matrix.detRowAlternating}). Это позволило обойтись без построения абстрактной внешней алгебры и тензорных произведений, сведя доказательство леммы о разложении (Лемма~\ref{lem:alt_basis}) к свойствам перестановок и определителя в Mathlib4. Такой подход радикально снижает сложность формализации (\emph{proof engineering overhead}) за счёт переиспользования готового API для \texttt{Matrix.det} и \texttt{Equiv.Perm} в Mathlib4 при работе с $n$-мерными формами в ITP.
 \end{remark}
 
 \begin{lemma}[Разложение кососимметрической формы по стандартному базису]
@@ -331,7 +331,7 @@ D\sigma_{(i,\varepsilon)}(t) \cdot e_j = D(\sigma \circ \iota_{i,\varepsilon})(t
 \begin{proof}
 \uses{lem:open_cube_ae, lem:alt_basis, def:singular_cube}
 \leanok
-Из Леммы~\ref{lem:alt_basis} и кососимметричности следует $(\sigma^*\omega)(x)(e_0, \dots, e_{n-1}) = \det D\sigma(x) \cdot \omega(\sigma(x))(e_0, \dots, e_{n-1})$. Поскольку $D \setminus D^\circ$ и (по Лемме~\ref{lem:open_cube_ae}) $I^n \setminus (0, 1)^n$ имеют нулевую меру Лебега, формула замены переменных из Mathlib4 с учетом $\det D\sigma > 0$ дает искомое равенство.
+Из Леммы~\ref{lem:alt_basis} и кососимметричности следует $(\sigma^*\omega)(x)(e_0, \dots, e_{n-1}) = \det D\sigma(x) \cdot \omega(\sigma(x))(e_0, \dots, e_{n-1})$. Поскольку $D \setminus D^\circ$ и (по Лемме~\ref{lem:open_cube_ae}) $I^n \setminus (0, 1)^n$ имеют нулевую меру Лебега, формула замены переменных из Mathlib4 с учётом равенства $|\det D\sigma(x)| = s \cdot \det D\sigma(x)$ и умножения на $s$ (при $s^2 = 1$) даёт искомое равенство.
 \end{proof}
 
 \begin{proposition}[Смена знака при обращении ориентации куба]
